@@ -1,0 +1,17 @@
+# Background work runs as GitHub Actions workflows, with Postgres as the queue
+
+The Finder, the Worker and the Digest Sender run as separate scheduled GitHub Actions workflows, not on the Website's host. They coordinate only through Postgres, where each Video's status (New, Processing, Done, Error, Skipped) is the queue. This keeps background work free (the repo is public) and independent of where the Website runs, and lets any number of interchangeable Workers, including future ones on other machines, claim Videos from the same queue.
+
+## Considered Options
+
+- **Scheduler inside an always-on app, guarded by a database lock**: exact timing and private logs, but it needs a host that never sleeps (a few dollars a month) and keeps the free-tier database awake.
+- **The host's own scheduler** (for example Cloud Run Jobs with Cloud Scheduler): exact timing, but set up differently on every host.
+- **pg-boss**: it would keep a second job status next to the Video status Users see, its retry counter conflicts with our Attempt rules, and it migrates its own tables outside our migrations, which ADR 0005 can't allow. Claiming the next Video is one `SELECT … FOR UPDATE SKIP LOCKED`.
+
+## Consequences
+
+- Scheduled runs can start late, so a Digest can arrive after its set time, and a Retry waits for the next Worker run.
+- Workflow logs in a public repo are public: they must never contain emails, Subscriptions or Telegram details.
+- GitHub disables scheduled workflows in public repos after 60 days without activity, so something has to keep them alive.
+- Workflow-level "no overlapping runs" only covers one workflow. Workers must still claim each Video atomically in the database, because Workers on other machines run outside GitHub's control.
+- The edge cases a queue library would have handled (atomic claiming, stuck-Video recovery, Attempt counting) are our code. They are covered by integration tests against a real Postgres, not mocks or PGlite, whose single connection can't run two claims at once. That includes "two Workers claim at once" and "a stuck Video goes back to New".

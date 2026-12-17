@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches chosen YouTube channels and podcasts for new episodes, writes short AI summaries, and sends a periodic digest so the owner can decide what is worth watching in full.
+Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every new Video, and sends each User a daily Digest so they can decide what is worth watching in full.
 
 This is also a learning project: the full software lifecycle with AI coding agents (Claude Code first, others later), driven by Matt Pocock's skills in `.agents/skills/` (mirrored to `.claude/skills/` for Claude Code). `CLAUDE.md` only imports this file, so keep all agent instructions here.
 
@@ -20,9 +20,14 @@ This is also a learning project: the full software lifecycle with AI coding agen
 
 Default flow for any change: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` (drives `/tdd`, ends with `/code-review`) → PR written with the `pr` skill. Run `/retro` after a long session. Not sure which skill fits: `/ask-matt`.
 
+- `main` is production. Each ticket gets a short-lived branch named `<type>/<short-name>`, a PR into `main`, and a squash merge.
+- PR titles follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`). The squash commit takes the PR title.
+- Before asking for a merge, run `gh pr update-branch <number>` when the PR is behind `main`: branch protection merges only up-to-date branches with green CI.
+- Database migrations and settings (environment variables) are additive: add tables, columns and settings, and remove or rename them only in a later release once no running version uses them. An applied migration is permanent; fix a mistake with a new migration. Why: `docs/adr/0005-additive-only-database-changes.md`.
+
 ## Constraints
 
-- Keep running costs minimal: prefer free sources (RSS feeds, published captions) over paid APIs, and the cheapest model that does the job.
+- Keep running costs minimal: prefer free sources and free tiers (YouTube feeds, the YouTube Data API quota, Gemini's free tier) over paid APIs, and the cheapest model that does the job.
 - Never commit secrets. API keys live in GitHub Actions secrets or a local `.env` (gitignored).
 
 ## Agent skills
