@@ -1,5 +1,35 @@
 # YouTube Digest
 
-Стежить за новими випусками обраних YouTube-каналів, робить короткі AI-конспекти і періодично надсилає дайджест, щоб вирішити, що варто дивитися повністю.
+Follows the YouTube Channels each family member subscribes to, writes a short AI Summary of every new Video, and sends each User a daily Digest in Telegram, so they can decide what is worth watching in full.
 
-Навчальна мета проєкту: пройти повний цикл розробки з Claude (skills, spec-driven workflow, TDD, CI/CD, деплой) на основі [скілів Matt Pocock](https://github.com/mattpocock/skills).
+It is also a learning project: the full software lifecycle with AI coding agents (Claude Code first), from requirements and spec-driven tickets through TDD and CI/CD to deployment, driven by [Matt Pocock's skills](https://github.com/mattpocock/skills).
+
+## Status
+
+The v1 requirements are settled and recorded in the docs below. The app itself is not built yet.
+
+## How it will work
+
+| Part          | Runs on                          | Does                                                                                     |
+| ------------- | -------------------------------- | ---------------------------------------------------------------------------------------- |
+| Website       | Google Cloud Run                 | Google sign-in for people on the Allowlist, managing Channels and tags, Summaries, Retry |
+| Finder        | GitHub Actions, hourly           | Finds new Videos on every Channel                                                        |
+| Worker        | GitHub Actions, after the Finder | Gives each Video's YouTube link to Gemini and saves the Summary                          |
+| Digest Sender | GitHub Actions, hourly           | Sends each User their daily Digest in Telegram                                           |
+
+All parts ship as one container image and share one Postgres database. The target running cost is €0 a month.
+
+## Docs
+
+- [`GLOSSARY.md`](GLOSSARY.md): the project's vocabulary (User, Channel, Subscription, Video, Summary, Digest, Video statuses).
+- [`docs/adr/`](docs/adr/): architecture decisions and the reasons behind them.
+- [`AGENTS.md`](AGENTS.md): instructions for AI coding agents, including commands and workflow rules.
+
+## Development
+
+Requires Node 22 (see `.nvmrc`).
+
+```sh
+npm ci
+npm run check   # typecheck, lint, format check and tests, the same as CI
+```
