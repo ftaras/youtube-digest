@@ -3,7 +3,7 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["node_modules", "dist", "coverage", ".claude"] },
+  { ignores: ["node_modules", "dist", "coverage", ".claude", ".agents"] },
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   {

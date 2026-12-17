@@ -4,3 +4,4 @@ dist
 .claude
 skills-lock.json
 package-lock.json
+.agents
