@@ -10,7 +10,7 @@ This is also a learning project: the full software lifecycle with AI coding agen
 - Vitest for tests, ESLint (typescript-eslint strict, type-checked), Prettier
 - GitHub Actions for CI (`.github/workflows/ci.yml`)
 
-This lists what is installed. Before adding a dependency, service or piece of infrastructure, read the ADRs for that area in `docs/adr/`: Postgres, the web framework, hosting and background jobs are already decided there. The ticket that installs one adds it to this list.
+This lists what is installed. Before adding a dependency, service or piece of infrastructure, read the ADRs for that area in `docs/adr/`: Postgres (0009), the web framework (0008), hosting (0007) and background jobs (0002) are already decided there. The ticket that installs one adds it to this list.
 
 ## Commands
 
