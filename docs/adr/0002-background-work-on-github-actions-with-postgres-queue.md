@@ -13,6 +13,6 @@ The Finder, the Worker and the Digest Sender run as separate scheduled GitHub Ac
 
 - Scheduled runs can start late, so a Digest can arrive later than the Digest schedule says, and a Retry waits for the next Worker run.
 - Workflow logs in a public repo are public: they must never contain emails, Subscriptions or Telegram details.
-- GitHub disables scheduled workflows in public repos after 60 days without activity, so something has to keep them alive.
+- GitHub disables scheduled workflows in public repos after 60 days without activity. A keepalive workflow re-enables them through GitHub's API. It can't be a commit, because `main` only changes through PRs. GitHub doesn't promise that re-enabling resets the clock, so if that changes, the workflows stop silently: a run that never starts can't send a failure alert, and the only sign is the Statistics page showing no recent runs.
 - Workflow-level "no overlapping runs" only covers one workflow. Workers must still claim each Video atomically in the database, because Workers on other machines run outside GitHub's control.
 - The edge cases a queue library would have handled (atomic claiming, stuck-Video recovery, Attempt counting) are our code. They are covered by integration tests against a real Postgres, not mocks or PGlite, whose single connection can't run two claims at once. That includes "two Workers claim at once" and "a stuck Video goes back to New".

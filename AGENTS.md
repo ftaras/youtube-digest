@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every new Video, and sends each User a periodic Digest so they can decide what is worth watching in full.
+Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every Video they publish while a User is subscribed, and sends each User a periodic Digest so they can decide what is worth watching in full.
 
 This is also a learning project: the full software lifecycle with AI coding agents (Claude Code first, others later), driven by Matt Pocock's skills in `.agents/skills/` (mirrored to `.claude/skills/` for Claude Code). `CLAUDE.md` only imports this file, so keep all agent instructions here.
 
@@ -9,6 +9,8 @@ This is also a learning project: the full software lifecycle with AI coding agen
 - TypeScript (strict), Node 22, ES modules
 - Vitest for tests, ESLint (typescript-eslint strict, type-checked), Prettier
 - GitHub Actions for CI (`.github/workflows/ci.yml`)
+
+This lists what is installed. Before adding a dependency, service or piece of infrastructure, read the ADRs for that area in `docs/adr/`: Postgres, the web framework, hosting and background jobs are already decided there. The ticket that installs one adds it to this list.
 
 ## Commands
 
@@ -20,7 +22,7 @@ This is also a learning project: the full software lifecycle with AI coding agen
 
 Default flow for any change: `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` (drives `/tdd`, ends with `/code-review`) → PR written with the `pr` skill. Run `/retro` after a long session. Not sure which skill fits: `/ask-matt`.
 
-- `main` is production. Each ticket gets a short-lived branch named `<type>/<short-name>`, a PR into `main`, and a squash merge.
+- Every merge to `main` deploys to production, except merges that change only docs (`docs/`, root `*.md`, `.claude/`, `.agents/`). What is live is the image tagged `production` (ADR 0004): after a docs-only merge, a failed deploy or a rollback it is older than `main`, and `/health` shows its version. Each ticket gets a short-lived branch named `<type>/<short-name>`, a PR into `main`, and a squash merge.
 - PR titles follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`). The squash commit takes the PR title.
 - Before asking for a merge, run `gh pr update-branch <number>` when the PR is behind `main`: branch protection merges only up-to-date branches with green CI.
 - Database migrations and settings (environment variables) are additive: add tables, columns and settings, and remove or rename them only in a later release once no running version uses them. An applied migration is permanent; fix a mistake with a new migration. Why: `docs/adr/0005-additive-only-database-changes.md`.

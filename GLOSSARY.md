@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User has chosen, writes a Summary of every Video they publish, and delivers them in a periodic Digest so the User can decide what is worth watching in full.
+Watches the YouTube Channels each User has chosen, writes a Summary of every Video they publish while a User is subscribed, and delivers them in a periodic Digest so the User can decide what is worth watching in full.
 
 ## Language
 
@@ -41,7 +41,7 @@ A **Channel** that can no longer be checked for new **Videos**, usually because 
 _Avoid_: Dead, broken, deleted
 
 **Video**:
-A single upload published by a **Channel**. Shorts and live streams that have not finished are never Videos.
+A single upload published by a **Channel** while at least one **User** has a **Subscription** to it. Shorts and live streams that have not finished are never Videos.
 _Avoid_: Episode, issue, post
 
 **Summary**:
@@ -49,7 +49,7 @@ The AI-written overview of one **Video**, short enough to decide whether to watc
 _Avoid_: Recap, abstract, conspect
 
 **Digest**:
-A periodic message to a **User**, sent on the **Digest schedule**, listing the **Videos** from their **Channels** that they have not received yet, each with its **Summary** or the reason it has none. A **Video** received as **Error** or **Skipped** is sent once more when a **Retry** makes it **Done**.
+A periodic message to a **User**, sent on the **Digest schedule**, listing the **Videos** from their **Channels**, published since they subscribed, that they have not received yet. Only **Done**, **Error** and **Skipped** Videos go in: Done ones with their **Summary**, the others with the reason they have none. **New** and **Processing** Videos wait for a later Digest, and a Video received as Error or Skipped is sent once more when a **Retry** makes it Done.
 _Avoid_: Newsletter, report, notification
 
 **Digest schedule**:
