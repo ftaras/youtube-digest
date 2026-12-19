@@ -21,7 +21,7 @@ _Avoid_: Whitelist, members, family list
 ### Channels and Videos
 
 **Channel**:
-A YouTube channel that a **User** has subscribed to. It is checked for new **Videos** only while at least one User has a **Subscription** to it, and keeps its Videos when it has none.
+A YouTube channel that a **User** has subscribed to.
 _Avoid_: Source, feed, podcast
 
 **Subscription**:
@@ -35,10 +35,6 @@ _Avoid_: Label, category, folder
 **Note**:
 A **User**'s private, free-form text on a **Subscription**, for example why they subscribed. Only that User sees it.
 _Avoid_: Description, comment
-
-**Unavailable**:
-A **Channel** whose checks for new **Videos** have been failing for a while, usually because it was deleted. Checks continue, and it stops being Unavailable as soon as one works.
-_Avoid_: Dead, broken, deleted
 
 **Video**:
 A single upload published by a **Channel** while at least one **User** has a **Subscription** to it. Shorts are never Videos, and a live stream or premiere becomes one only once it has finished.
@@ -55,6 +51,22 @@ _Avoid_: Newsletter, report, notification
 **Digest schedule**:
 How often **Digests** go out, and at what time of day in which time zone. One Digest schedule applies to the whole app, the same for every **User**.
 _Avoid_: Delivery time, send time, period
+
+### Channel status
+
+Every **Channel** is in exactly one of these states.
+
+**Active**:
+A **Channel** with at least one **Subscription** that is not **Unavailable**.
+_Avoid_: Live, enabled, working
+
+**Unavailable**:
+A **Channel** with at least one **Subscription** whose checks have been failing for a while, usually because it was deleted. Checks continue, and it becomes **Active** as soon as one works.
+_Avoid_: Dead, broken, deleted
+
+**Idle**:
+A **Channel** with no **Subscriptions** left. It is not checked but keeps its **Videos**, and becomes **Active** when a **User** subscribes again.
+_Avoid_: Paused, inactive, orphaned
 
 ### Video status
 
