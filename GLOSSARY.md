@@ -7,7 +7,7 @@ Watches the YouTube Channels each User has chosen, writes a Summary of every Vid
 ### People and access
 
 **User**:
-A person on the **Allowlist** who has signed in, keeps their own **Subscriptions** and can receive **Digests**.
+A person whose email is on the **Allowlist** and who has signed in with it. A User keeps their own **Subscriptions** and can receive **Digests**.
 _Avoid_: Reader, owner, account, member
 
 **Admin**:
