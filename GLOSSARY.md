@@ -6,17 +6,17 @@ Watches the YouTube Channels each User has chosen, writes a Summary of every Vid
 
 ### People and access
 
+**Allowlist**:
+The email addresses allowed to sign in.
+_Avoid_: Whitelist, members, family list
+
 **User**:
-A person on the **Allowlist** who has signed in, keeps their own **Subscriptions** and receives **Digests**.
+A person on the **Allowlist** who has signed in, keeps their own **Subscriptions** and can receive **Digests**.
 _Avoid_: Reader, owner, account, member
 
 **Admin**:
 The one **User** who manages the **Allowlist** and, besides their own **Subscriptions**, can see and **Retry** the **Error** Videos of every **Channel**.
 _Avoid_: Owner, superuser, moderator
-
-**Allowlist**:
-The email addresses the **Admin** has allowed to sign in.
-_Avoid_: Whitelist, members, family list
 
 ### Channels and Videos
 
