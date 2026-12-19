@@ -1,6 +1,6 @@
 # Images are tagged by commit SHA, and a moving `production` tag marks what is live
 
-Every image built from `main` is tagged with its commit SHA, which never moves and is also the app's version (`APP_VERSION`). A separate `production` tag on ghcr.io moves only after a deploy or rollback passes its health check, and the hourly Finder, Worker and Digest Sender always run `production`, so they run exactly what the Website runs. There is no `latest` tag.
+Every image built from `main` is tagged with its commit SHA, which never moves and is also the app's version (`APP_VERSION`). A separate `production` tag on ghcr.io moves only after a deploy or rollback passes its health check, and the hourly Video Finder, Summary Writer and Digest Sender always run `production`, so they run exactly what the Website runs. There is no `latest` tag.
 
 ## Considered Options
 

@@ -1,6 +1,6 @@
 # Every part ships as one container image, and the Website runs on Cloud Run
 
-The Website, Finder, Worker and Digest Sender are one container image, configured only through environment variables, with all state in Postgres. Each part has its own start command: the image's default command starts the Website, and each workflow runs its part's command, which does its work and exits. Only the deploy and rollback steps know where the Website is hosted. The Website runs on Google Cloud Run, used purely as a container host: it is free at our scale, stops when idle, and wakes in a second or two.
+The Website, Video Finder, Summary Writer and Digest Sender are one container image, configured only through environment variables, with all state in Postgres. Each part has its own start command: the image's default command starts the Website, and each workflow runs its part's command, which does its work and exits. Only the deploy and rollback steps know where the Website is hosted. The Website runs on Google Cloud Run, used purely as a container host: it is free at our scale, stops when idle, and wakes in a second or two.
 
 ## Considered Options
 

@@ -10,14 +10,14 @@ The v1 requirements are settled and recorded in the docs below. The app itself i
 
 ## How it will work
 
-| Part          | Runs on                | Does                                                                                                                      |
-| ------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Website       | Google Cloud Run       | Google sign-in for people on the Allowlist, managing Subscriptions, Notes and Tags, connecting Telegram, Summaries, Retry |
-| Finder        | GitHub Actions, hourly | Finds new Videos on every Channel                                                                                         |
-| Worker        | GitHub Actions, hourly | Gives each Video's YouTube link to Gemini and saves the Summary                                                           |
-| Digest Sender | GitHub Actions, hourly | Sends each User their Digest on the Digest schedule                                                                       |
+| Part           | Runs on                | Does                                                                                                                      |
+| -------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Website        | Google Cloud Run       | Google sign-in for people on the Allowlist, managing Subscriptions, Notes and Tags, connecting Telegram, Summaries, Retry |
+| Video Finder   | GitHub Actions, hourly | Finds new Videos on every Channel                                                                                         |
+| Summary Writer | GitHub Actions, hourly | Gives each Video's YouTube link to Gemini and saves the Summary                                                           |
+| Digest Sender  | GitHub Actions, hourly | Sends each User their Digest on the Digest schedule                                                                       |
 
-Worker is a role: v1 has one kind, the **Gemini Worker**, which gives Gemini each Video's YouTube link (ADR 0003). Other kinds, such as one using a local model, can later take Videos from the same database.
+Summary Writer is a role: v1 has one kind, the **Gemini Summary Writer**, which gives Gemini each Video's YouTube link (ADR 0003). Other kinds, such as one using a local model, can later take Videos from the same database.
 
 All parts ship as one container image and share one Postgres database. The target running cost is €0 a month.
 
