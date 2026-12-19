@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every Video they publish while a User is subscribed, and sends each User a periodic Digest in Telegram (daily in v1), so they can decide what is worth watching in full.
+Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every Video they publish while a User is subscribed, and sends each User a periodic Digest in Telegram (daily by default, configurable through an environment variable), so they can decide what is worth watching in full.
 
 It is also a learning project: the full software lifecycle with AI coding agents (Claude Code first), from requirements and spec-driven tickets through TDD and CI/CD to deployment, driven by [Matt Pocock's skills](https://github.com/mattpocock/skills).
 

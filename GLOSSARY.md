@@ -83,9 +83,9 @@ _Avoid_: Ignored, excluded
 ### Writing Summaries
 
 **Attempt**:
-One try at writing a **Video**'s **Summary**. A Video gets a limited number of them; being turned away by a rate limit does not count as one.
+One try at writing a **Video**'s **Summary**. A Video gets a limited number of them. Being turned away because a usage limit is reached, for the minute or for the day, does not count as one; every other failure does.
 _Avoid_: Try, run
 
 **Retry**:
-A request to try an **Error** or **Skipped** **Video** again, made by any **User** subscribed to its **Channel**; the **Admin** can also Retry any **Error** Video. It returns the Video to **New** with a fresh set of **Attempts**, for every User subscribed to that Channel.
+A request to try an **Error** or **Skipped** **Video** again, made by any **User** subscribed to its **Channel**; the **Admin** can also Retry any **Error** Video. It returns the Video to **New** with a fresh set of **Attempts**; since the Video is shared, every User subscribed to its Channel sees the result.
 _Avoid_: Rerun, resubmit

@@ -10,4 +10,4 @@ The v1 Worker sends each Video's public YouTube URL straight to Gemini, which wa
 ## Consequences
 
 - We depend on a Gemini feature that is still in preview, with a daily free-tier cap on hours of video.
-- Only public Videos work: private, unlisted or deleted Videos use up their Attempts and end in Error.
+- With the Gemini Worker, only public Videos work: private, unlisted, members-only or deleted Videos use up their Attempts and end in Error.

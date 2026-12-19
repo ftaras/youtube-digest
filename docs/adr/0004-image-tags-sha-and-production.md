@@ -10,4 +10,4 @@ Every image built from `main` is tagged with its commit SHA, which never moves a
 ## Consequences
 
 - Each image lives in two registries under the same SHA.
-- Google's registry keeps only a limited number of recent images plus the live one, so storage stays small. ghcr.io keeps every image, and a rollback to anything older first copies it from ghcr.io into Google's registry.
+- Google's registry keeps only a limited number of recent images plus the live one, so storage stays small. ghcr.io keeps every image, so a rollback to an image that Google's registry no longer has first copies it back from ghcr.io.
