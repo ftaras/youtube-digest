@@ -21,7 +21,7 @@ _Avoid_: Whitelist, members, family list
 ### Channels and Videos
 
 **Channel**:
-A YouTube channel that one or more **Users** have a **Subscription** to. A Channel with no Subscriptions left is no longer checked, but keeps its **Videos**. A podcast is tracked as the Channel it publishes on.
+A YouTube channel that a **User** has subscribed to. It is checked for new **Videos** only while at least one User has a **Subscription** to it, and keeps its Videos when it has none.
 _Avoid_: Source, feed, podcast
 
 **Subscription**:
