@@ -6,11 +6,12 @@ The Finder, the Worker and the Digest Sender run as separate scheduled GitHub Ac
 
 - **Scheduler inside an always-on app, guarded by a database lock**: exact timing and private logs, but it needs a host that never sleeps (a few dollars a month) and keeps the free-tier database awake.
 - **The host's own scheduler** (for example Cloud Run Jobs with Cloud Scheduler): exact timing, but set up differently on every host.
+- **Starting the Worker after each Finder run**: new Videos would get their Summary sooner, but the two parts would be linked outside the database, and Workers on other machines can't be started that way.
 - **pg-boss**: it would keep a second job status next to the Video status Users see, its retry counter conflicts with our Attempt rules, and it migrates its own tables outside our migrations, which ADR 0005 can't allow. Claiming the next Video is one `SELECT … FOR UPDATE SKIP LOCKED`.
 
 ## Consequences
 
-- Scheduled runs can start late, so a Digest can arrive after its set time, and a Retry waits for the next Worker run.
+- Scheduled runs can start late, so a Digest can arrive later than the Digest schedule says, and a Retry waits for the next Worker run.
 - Workflow logs in a public repo are public: they must never contain emails, Subscriptions or Telegram details.
 - GitHub disables scheduled workflows in public repos after 60 days without activity, so something has to keep them alive.
 - Workflow-level "no overlapping runs" only covers one workflow. Workers must still claim each Video atomically in the database, because Workers on other machines run outside GitHub's control.

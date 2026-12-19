@@ -6,7 +6,7 @@ The Website, Finder, Worker and Digest Sender are one container image, configure
 
 - **Vercel**: free, with a preview site for every PR, but it builds from source instead of running our image, so the Website would ship differently from every other part.
 - **Fly.io**: runs containers, but has no free allowance any more (from cents to a few dollars a month).
-- **Render's free plan**: takes about a minute to wake after 15 idle minutes, which almost every family visit would hit.
+- **Render's free plan**: takes about a minute to wake after 15 idle minutes, which almost every visit to the Website would hit.
 - **Google-specific services** such as Identity-Aware Proxy or Secret Manager: left out to keep the host swappable (see ADR 0001).
 
 ## Consequences

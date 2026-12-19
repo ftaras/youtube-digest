@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User has chosen, writes a Summary of every Video they publish, and delivers them in a regular Digest so the User can decide what is worth watching in full.
+Watches the YouTube Channels each User has chosen, writes a Summary of every Video they publish, and delivers them in a periodic Digest so the User can decide what is worth watching in full.
 
 ## Language
 
@@ -11,7 +11,7 @@ A person on the **Allowlist** who has signed in, keeps their own **Subscriptions
 _Avoid_: Reader, owner, account, member
 
 **Admin**:
-The one **User** who manages the **Allowlist** and can see every **User**'s **Error** Videos.
+The one **User** who manages the **Allowlist** and, besides their own **Subscriptions**, can see and **Retry** the **Error** Videos of every **Channel**.
 _Avoid_: Owner, superuser, moderator
 
 **Allowlist**:
@@ -25,8 +25,16 @@ A YouTube channel that one or more **Users** have a **Subscription** to. A podca
 _Avoid_: Source, feed, podcast
 
 **Subscription**:
-A **User**'s link to a **Channel** whose **Videos** they want in their **Digest**, carrying that User's own description and tags. Two Users subscribed to one Channel have two Subscriptions to the same Channel.
+A **User**'s link to a **Channel** whose **Videos** they want in their **Digest**, carrying that User's own **Note** and **Tags**. Two Users subscribed to one Channel have two Subscriptions to the same Channel.
 _Avoid_: Follow, tracked channel, watchlist
+
+**Tag**:
+A private, free-form label a **User** puts on a **Subscription** to filter their **Channels** and **Videos**. Tags never change a **Summary**, which is the same for every User.
+_Avoid_: Label, category, folder
+
+**Note**:
+A **User**'s private, free-form text on a **Subscription**, for example why they subscribed. Only that User sees it.
+_Avoid_: Description, comment
 
 **Unavailable**:
 A **Channel** that can no longer be checked for new **Videos**, usually because it was deleted.
@@ -37,12 +45,16 @@ A single upload published by a **Channel**. Shorts and live streams that have no
 _Avoid_: Episode, issue, post
 
 **Summary**:
-The AI-written account of one **Video**, short enough to decide whether to watch it in full. Every **User** subscribed to the Video's **Channel** sees the same Summary.
+The AI-written overview of one **Video**, short enough to decide whether to watch it in full. Every **User** subscribed to the Video's **Channel** sees the same Summary.
 _Avoid_: Recap, abstract, conspect
 
 **Digest**:
-A periodic message to a **User** listing the **Videos** from their **Channels** that they have not received yet, each with its **Summary**.
+A periodic message to a **User**, sent on the **Digest schedule**, listing the **Videos** from their **Channels** that they have not received yet, each with its **Summary** or the reason it has none. A **Video** received as **Error** or **Skipped** is sent once more when a **Retry** makes it **Done**.
 _Avoid_: Newsletter, report, notification
+
+**Digest schedule**:
+How often **Digests** go out, and at what time of day in which time zone. One Digest schedule applies to the whole app, the same for every **User**.
+_Avoid_: Delivery time, send time, period
 
 ### Video status
 
@@ -75,5 +87,5 @@ One try at writing a **Video**'s **Summary**. A Video gets a limited number of t
 _Avoid_: Try, run
 
 **Retry**:
-A **User**'s request to try an **Error** or **Skipped** **Video** again, which returns it to **New** with a fresh set of **Attempts**.
+A request to try an **Error** or **Skipped** **Video** again, made by any **User** subscribed to its **Channel**; the **Admin** can also Retry any **Error** Video. It returns the Video to **New** with a fresh set of **Attempts**, for every User subscribed to that Channel.
 _Avoid_: Rerun, resubmit

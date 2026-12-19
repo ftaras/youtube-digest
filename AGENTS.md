@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every new Video, and sends each User a daily Digest so they can decide what is worth watching in full.
+Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every new Video, and sends each User a periodic Digest so they can decide what is worth watching in full.
 
 This is also a learning project: the full software lifecycle with AI coding agents (Claude Code first, others later), driven by Matt Pocock's skills in `.agents/skills/` (mirrored to `.claude/skills/` for Claude Code). `CLAUDE.md` only imports this file, so keep all agent instructions here.
 
