@@ -443,21 +443,31 @@ service_json() { gc run services describe "$SERVICE" --region="$GCP_REGION" --fo
 # Cloud Run gives a service two: a deterministic one with the project number,
 # and an older hash-based one whose format Google says not to parse, so both
 # are read from the API's urls field rather than built.
-website_urls() {
+website_urls() { service_v2_json | jq -r '.urls[]?' 2>/dev/null || true; }
+
+# service_v2_json prints the service as the Cloud Run v2 API describes it
+# (gcloud describes it in the older v1 form); prints nothing on failure.
+service_v2_json() {
   local token
   token=$(gcloud auth print-access-token 2>/dev/null) || return 0
   fetch "url = \"https://run.googleapis.com/v2/projects/$GCP_PROJECT_ID/locations/$GCP_REGION/services/$SERVICE\"
-header = \"Authorization: Bearer $token\"" 2>/dev/null | jq -r '.urls[]?' 2>/dev/null || true
+header = \"Authorization: Bearer $token\"" 2>/dev/null || true
+}
+
+# service_max_instances prints the service-level instance limit, which caps
+# all revisions together (a revision-level limit caps each one alone).
+service_max_instances() {
+  local max
+  max=$(service_v2_json | jq -r '.scaling.maxInstanceCount // empty' 2>/dev/null || true)
+  [[ -n "$max" ]] || max=$(service_json | jq -r '.metadata.annotations["run.googleapis.com/maxScale"] // empty' 2>/dev/null || true)
+  printf '%s\n' "$max"
 }
 
 cloud_run_ok() {
   local json
   json=$(service_json) || return 1
-  jq -e --arg sa "$WEBSITE_SA" '
-    .spec.template.spec.serviceAccountName == $sa
-    and ((.spec.template.metadata.annotations["autoscaling.knative.dev/maxScale"]
-          // .metadata.annotations["run.googleapis.com/maxScale"] // "") | tostring) == "2"' \
-    <<<"$json" >/dev/null &&
+  jq -e --arg sa "$WEBSITE_SA" '.spec.template.spec.serviceAccountName == $sa' <<<"$json" >/dev/null &&
+    [[ $(service_max_instances) == 2 ]] &&
     gc run services get-iam-policy "$SERVICE" --region="$GCP_REGION" --format=json | has_binding roles/run.invoker allUsers
 }
 
@@ -821,21 +831,21 @@ if cloud_run_ok; then
   already_done "Cloud Run service $SERVICE in $GCP_REGION, public, at most 2 instances"
 else
   if service_json >/dev/null; then
-    gc run services update "$SERVICE" --region="$GCP_REGION" --service-account="$WEBSITE_SA" --max-instances=2 >/dev/null
+    gc run services update "$SERVICE" --region="$GCP_REGION" --service-account="$WEBSITE_SA" --max=2 >/dev/null
   else
     say "Creating $SERVICE with Google's placeholder image; the first deploy replaces it."
     gc run deploy "$SERVICE" --image="$PLACEHOLDER_IMAGE" --region="$GCP_REGION" \
-      --service-account="$WEBSITE_SA" --max-instances=2 --allow-unauthenticated ||
+      --service-account="$WEBSITE_SA" --max=2 --allow-unauthenticated ||
       fail "Couldn't create the Cloud Run service."
   fi
   gc run services add-iam-policy-binding "$SERVICE" --region="$GCP_REGION" \
     --member=allUsers --role=roles/run.invoker >/dev/null || fail "Couldn't make the Website public."
-  cloud_run_ok || fail "The Cloud Run service isn't as expected."
+  cloud_run_ok || fail "The Cloud Run service isn't as expected (service-level instance limit: '$(service_max_instances)', want 2)."
   WEBSITE_URL=$(service_json | jq -r '.status.url // empty')
   [[ -n "$WEBSITE_URL" ]] || fail "Cloud Run doesn't report the Website's address."
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$WEBSITE_URL/health" || true)
   [[ "$code" =~ ^[234] ]] || fail "The Website at $WEBSITE_URL doesn't answer (HTTP $code)."
-  passed "$SERVICE runs as $WEBSITE_SA_NAME, at most 2 instances, at $WEBSITE_URL"
+  passed "$SERVICE runs as $WEBSITE_SA_NAME, at most 2 instances across all revisions, at $WEBSITE_URL"
   next
 fi
 WEBSITE_URL=$(service_json | jq -r '.status.url // empty')
