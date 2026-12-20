@@ -2,7 +2,7 @@
 import { serve } from "@hono/node-server";
 import { openDatabase } from "../db/client.js";
 import { loadSettings } from "../settings.js";
-import { createWebsite } from "./app.js";
+import { createWebsite } from "../website/app.js";
 
 const settings = loadSettings("website", process.env);
 const db = openDatabase(settings.DATABASE_URL);

@@ -42,7 +42,7 @@ Every part ships in one image. To build it and start the Website, with the setti
 
 ```sh
 docker build --build-arg APP_VERSION="$(git rev-parse HEAD)" --tag youtube-digest .
-docker run --rm --env-file .env youtube-digest node dist/db/migrate-main.js
+docker run --rm --env-file .env youtube-digest node dist/commands/migrate.js
 docker run --rm --env-file .env --publish 8080:8080 youtube-digest
 curl localhost:8080/health
 ```

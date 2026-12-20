@@ -1,5 +1,5 @@
 # One image for every part (ADR 0007). The default command starts the Website;
-# other start commands run as `docker run <image> node dist/...`.
+# other start commands run as `docker run <image> node dist/commands/<name>.js`.
 # Keep it small: every scheduled job run downloads it onto a fresh runner.
 
 FROM node:22-alpine AS build
@@ -22,4 +22,4 @@ ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
 USER node
 EXPOSE 8080
-CMD ["node", "dist/website/main.js"]
+CMD ["node", "dist/commands/website.js"]

@@ -18,6 +18,10 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # On a PR, github.sha is GitHub's temporary merge commit; use the PR's
+      # own head commit so /health shows a commit visible in the PR.
+      APP_VERSION: ${{ github.event.pull_request.head.sha || github.sha }}
     services:
       # Throwaway database for the smoke test; the tests start their own.
       postgres:
@@ -44,7 +48,7 @@ jobs:
       - run: npm test
 
       - name: Build the image (not pushed)
-        run: docker build --build-arg APP_VERSION="$GITHUB_SHA" --tag app:ci .
+        run: docker build --build-arg APP_VERSION --tag app:ci .
       - name: Note the image size
         run: |
           size=$(docker image inspect app:ci --format '{{.Size}}' | numfmt --to=iec)
@@ -53,7 +57,7 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
         run: |
-          docker run --rm --network host -e DATABASE_URL app:ci node dist/db/migrate-main.js
+          docker run --rm --network host -e DATABASE_URL app:ci node dist/commands/migrate.js
           # The Website checks its settings at startup, so every required one
           # gets a placeholder; only the database is real.
           docker run --detach --name website --network host -e DATABASE_URL \
@@ -67,7 +71,7 @@ jobs:
             sleep 1
           done
           echo "/health: ${body:-no answer}"
-          test "$body" = "{\"status\":\"ok\",\"version\":\"$GITHUB_SHA\"}"
+          test "$body" = "{\"status\":\"ok\",\"version\":\"$APP_VERSION\"}"
       - name: Show the Website's log
         if: failure()
         run: docker logs website || true

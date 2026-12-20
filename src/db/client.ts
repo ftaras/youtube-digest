@@ -10,7 +10,8 @@ export function openDatabase(url: string) {
   // An idle connection the server closes (Neon does when it scales to zero)
   // is reported here; without a listener it would crash the process. The
   // pool has already dropped it, so the next query just opens a new one.
-  // The error text is left out because public workflow logs must stay safe.
+  // The error text is left out because public workflow logs must stay safe;
+  // once the safe logger exists (#13), this line goes through it.
   pool.on("error", () => {
     console.error("Database: dropped an idle connection the server closed");
   });
