@@ -1,4 +1,9 @@
-import { createServer, type Socket } from "node:net";
+import {
+  createServer,
+  type AddressInfo,
+  type Server,
+  type Socket,
+} from "node:net";
 import { expect } from "vitest";
 import { openDatabase } from "../db/client.js";
 import { test } from "../test/database.js";
@@ -62,13 +67,12 @@ async function silentServer() {
   const server = createServer((socket) => {
     sockets.add(socket);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
+  const port = await listenOnFreePort(server);
   return {
     port,
     close: async () => {
       for (const socket of sockets) socket.destroy();
-      await new Promise((resolve) => server.close(resolve));
+      await closeServer(server);
     },
   };
 }
@@ -76,8 +80,16 @@ async function silentServer() {
 /** A local port nothing listens on, so connecting to it is refused at once. */
 async function closedPort(): Promise<number> {
   const server = createServer();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
-  await new Promise((resolve) => server.close(resolve));
+  const port = await listenOnFreePort(server);
+  await closeServer(server);
   return port;
+}
+
+async function listenOnFreePort(server: Server): Promise<number> {
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return (server.address() as AddressInfo).port;
+}
+
+async function closeServer(server: Server): Promise<void> {
+  await new Promise((resolve) => server.close(resolve));
 }

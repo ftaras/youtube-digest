@@ -38,7 +38,7 @@ npm run check   # typecheck, lint, format check and tests, the same as CI
 
 Every setting the app reads is listed in [`.env.example`](.env.example), with its default and what it does.
 
-Every part ships in one image. To build it and start the Website, with the settings in `.env`:
+Every part ships in one image. To build it and start the Website, with the settings in `.env` (leave `APP_VERSION` out of it, or it hides the version the build sets):
 
 ```sh
 docker build --build-arg APP_VERSION="$(git rev-parse HEAD)" --tag youtube-digest .

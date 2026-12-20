@@ -38,6 +38,7 @@ const partPrefixes = {
   videoFinder: "VIDEO_FINDER_",
   summaryWriter: "SUMMARY_WRITER_",
   digestSender: "DIGEST_SENDER_",
+  // Reserved only: the migrate command has no tunable settings of its own.
   migrate: "MIGRATE_",
 } satisfies Record<StartCommand, string>;
 
