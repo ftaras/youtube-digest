@@ -1,0 +1,3 @@
+-- Baseline: adds nothing. It starts Drizzle's migration journal, so every
+-- environment runs the same migrate step from the start. Tables arrive in later
+-- migrations, with the tickets that use them. Migrations only add (ADR 0005).

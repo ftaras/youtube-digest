@@ -9,13 +9,17 @@ This is also a learning project: the full software lifecycle with AI coding agen
 - TypeScript (strict), Node 22, ES modules
 - Vitest for tests, ESLint (typescript-eslint strict, type-checked), Prettier
 - GitHub Actions for CI (`.github/workflows/ci.yml`)
+- Postgres through Drizzle ORM and `pg`: tables in `src/db/schema.ts`, migrations in `migrations/`
+- Testcontainers: tests run against a real Postgres in Docker. Database tests take the `db` fixture from `test` in `src/test/database.ts`: their file's own copy of the migrated template
+- zod, for the settings in `src/settings.ts`: one schema per start command, each setting also listed in `.env.example`
 
 This lists what is installed. Before adding a dependency, service or piece of infrastructure, read the ADRs for that area in `docs/adr/`: Postgres (0009), the web framework (0008), hosting (0007) and background jobs (0002) are already decided there. The ticket that installs one adds it to this list.
 
 ## Commands
 
 - `npm run check`: typecheck, lint, format check and tests, the same as CI. Run it before every commit.
-- `npm test` / `npm run test:watch`: tests only.
+- `npm test` / `npm run test:watch`: tests only. They need Docker running.
+- `npm run db:generate`: write the next migration from changes to `src/db/schema.ts`. Migrations are generated, then reviewed.
 - `npm run format`: apply Prettier.
 
 ## Workflow

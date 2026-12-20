@@ -29,9 +29,11 @@ All parts ship as one container image and share one Postgres database. The targe
 
 ## Development
 
-Requires Node 22 (see `.nvmrc`).
+Requires Node 22 (see `.nvmrc`) and Docker: the tests start a throwaway Postgres through Testcontainers.
 
 ```sh
 npm ci
 npm run check   # typecheck, lint, format check and tests, the same as CI
 ```
+
+Every setting the app reads is listed in [`.env.example`](.env.example), with its default and what it does.

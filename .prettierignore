@@ -5,3 +5,5 @@ dist
 skills-lock.json
 package-lock.json
 .agents
+# Written by drizzle-kit on every `npm run db:generate`
+migrations/meta
