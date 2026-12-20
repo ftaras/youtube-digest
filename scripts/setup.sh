@@ -212,7 +212,7 @@ finish() {
 # and node and jq through the environment.
 #
 # Names that later tickets rely on:
-#   sign-in redirect   /auth/google/callback  (production and localhost:8080)
+#   sign-in redirect   /auth/google/callback  (on both run.app addresses and localhost:8080)
 #   Telegram webhook   /telegram/webhook
 #   production vars    GCP_PROJECT_ID, GCP_REGION, GCP_WORKLOAD_IDENTITY_PROVIDER,
 #                      GCP_DEPLOY_SERVICE_ACCOUNT, GCP_ARTIFACT_REPOSITORY,
@@ -241,7 +241,7 @@ APIS=(
 # Filled in as the stages run (or loaded from .env.setup).
 REPO="" REPO_ID="" GCLOUD_ACCOUNT=""
 GCP_PROJECT_ID="" GCP_PROJECT_NUMBER="" BILLING_ACCOUNT=""
-WEBSITE_SA="" DEPLOY_SA="" WEBSITE_URL=""
+WEBSITE_SA="" DEPLOY_SA="" WEBSITE_URL="" WEBSITE_URLS=""
 DATABASE_URL="" GOOGLE_CLIENT_ID="" GOOGLE_CLIENT_SECRET="" GOOGLE_PROBLEM=""
 YOUTUBE_API_KEY="" GEMINI_API_KEY="" TELEGRAM_BOT_TOKEN="" TELEGRAM_BOT_USERNAME=""
 ADMIN_TELEGRAM_CHAT_ID="" ADMIN_EMAIL="" SESSION_SECRET="" TELEGRAM_WEBHOOK_SECRET=""
@@ -439,6 +439,17 @@ wif_ok() {
 
 service_json() { gc run services describe "$SERVICE" --region="$GCP_REGION" --format=json 2>/dev/null; }
 
+# website_urls prints every run.app address the Website answers on, one a line.
+# Cloud Run gives a service two: a deterministic one with the project number,
+# and an older hash-based one whose format Google says not to parse, so both
+# are read from the API's urls field rather than built.
+website_urls() {
+  local token
+  token=$(gcloud auth print-access-token 2>/dev/null) || return 0
+  fetch "url = \"https://run.googleapis.com/v2/projects/$GCP_PROJECT_ID/locations/$GCP_REGION/services/$SERVICE\"
+header = \"Authorization: Bearer $token\"" 2>/dev/null | jq -r '.urls[]?' 2>/dev/null || true
+}
+
 cloud_run_ok() {
   local json
   json=$(service_json) || return 1
@@ -481,8 +492,11 @@ client_secret_ok() {
 }
 
 google_client_ok() {
-  redirect_ok "$WEBSITE_URL$GOOGLE_CALLBACK_PATH" ||
-    { GOOGLE_PROBLEM="Google rejects the client ID or the production redirect address."; return 1; }
+  local url
+  while IFS= read -r url; do
+    redirect_ok "$url$GOOGLE_CALLBACK_PATH" ||
+      { GOOGLE_PROBLEM="Google rejects the client ID, or $url$GOOGLE_CALLBACK_PATH isn't a redirect address."; return 1; }
+  done <<<"$WEBSITE_URLS"
   redirect_ok "$LOCAL_WEBSITE$GOOGLE_CALLBACK_PATH" ||
     { GOOGLE_PROBLEM="Google rejects the local redirect address."; return 1; }
   client_secret_ok ||
@@ -823,6 +837,8 @@ fi
 WEBSITE_URL=$(service_json | jq -r '.status.url // empty')
 [[ -n "$WEBSITE_URL" ]] || fail "Couldn't read the Website's address."
 [[ $(_existing WEBSITE_URL || true) == "$WEBSITE_URL" ]] || write_env WEBSITE_URL "$WEBSITE_URL"
+# Every address people might open, the one above first; sign-in must work on each.
+WEBSITE_URLS=$(printf '%s\n%s\n' "$WEBSITE_URL" "$(website_urls)" | awk 'NF && !seen[$0]++')
 
 # ── 9 ──────────────────────────────────────────────────────────────────────
 stage "Neon database"
@@ -870,9 +886,12 @@ else
     pause "Press Enter once the app is published"
     open_url "https://console.cloud.google.com/auth/clients/create?project=$GCP_PROJECT_ID"
     step "Application type: Web application. Name: Website."
-    step "Authorized redirect URIs: click Add URI twice and enter these two addresses:"
-    say "      $WEBSITE_URL$GOOGLE_CALLBACK_PATH"
+    step "Authorized redirect URIs: click Add URI for each of these addresses:"
+    while IFS= read -r url; do say "      $url$GOOGLE_CALLBACK_PATH"; done <<<"$WEBSITE_URLS"
     say "      $LOCAL_WEBSITE$GOOGLE_CALLBACK_PATH"
+    if [[ $(grep -c . <<<"$WEBSITE_URLS") -lt 2 ]]; then
+      warn "Cloud Run reported only one run.app address. If it shows a second one later, add it here too."
+    fi
     step "Create. Copy the Client ID and the Client secret from the dialog: Google shows the secret only now."
     ask GOOGLE_CLIENT_ID "Paste the Client ID:"
     [[ "$GOOGLE_CLIENT_ID" == *.apps.googleusercontent.com ]] || fail "A Client ID ends in .apps.googleusercontent.com."
@@ -881,15 +900,17 @@ else
     [[ -n "$GOOGLE_CLIENT_SECRET" ]] || fail "The Client secret is empty."
     write_env GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
   fi
-  say "Checking both redirect addresses and the secret with Google..."
+  say "Checking every redirect address and the secret with Google..."
   until google_client_ok; do
     warn "$GOOGLE_PROBLEM"
-    note "A new client can take a few minutes to work. If a value is wrong, delete its line from .env.setup."
+    note "A new client can take a few minutes to work. Add a missing address under Clients → Website:"
+    note "https://console.cloud.google.com/auth/clients?project=$GCP_PROJECT_ID"
+    note "If the Client ID or secret is wrong, delete its line from .env.setup."
     confirm "Check again?" || fail "The Google sign-in client didn't pass its check."
   done
   put_secret production GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
   put_secret production GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
-  passed "Google accepts both redirect addresses and the secret."
+  passed "Google accepts every redirect address and the secret."
   next
 fi
 
