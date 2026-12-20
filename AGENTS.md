@@ -13,6 +13,7 @@ This is also a learning project: the full software lifecycle with AI coding agen
 - Testcontainers: tests run against a real Postgres in Docker. Database tests take the `db` fixture from `test` in `src/test/database.ts`: their file's own copy of the migrated template
 - zod, for the settings in `src/settings.ts`: one schema per start command, each setting also listed in `.env.example`
 - Hono, served by `@hono/node-server`: the Website app is `createWebsite` in `src/website/app.ts`; tests send it requests in-process
+- Production: the Website on Google Cloud Run (`europe-west1`), Postgres on Neon, a Telegram bot, and GitHub environments `production` and `jobs`. All of it is provisioned by the setup wizard `scripts/setup.sh`, which a human runs. A ticket that adds a GitHub secret, variable or piece of infrastructure adds a stage to it
 - One Docker image (`Dockerfile`) for every part. Each start command is one file in `src/commands/`, run in the image as `node dist/commands/<name>.js`: `website` is the default command, `migrate` applies migrations. CI builds the image and smoke-tests `/health` on every PR
 
 This lists what is installed. Before adding a dependency, service or piece of infrastructure, read the ADRs for that area in `docs/adr/`: Postgres (0009), the web framework (0008), hosting (0007) and background jobs (0002) are already decided there. The ticket that installs one adds it to this list.
