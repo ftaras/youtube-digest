@@ -125,6 +125,23 @@ export function loadSettings<C extends StartCommand>(
   return result.data as Settings<C>;
 }
 
+/**
+ * For start commands: on missing or invalid settings, prints the problems
+ * (names only) without a stack trace and exits with status 1.
+ */
+export function loadSettingsOrExit<C extends StartCommand>(
+  command: C,
+  env: Readonly<Record<string, string | undefined>>,
+): Settings<C> {
+  try {
+    return loadSettings(command, env);
+  } catch (error) {
+    if (!(error instanceof SettingsError)) throw error;
+    console.error(error.message);
+    process.exit(1);
+  }
+}
+
 /** Lets a check across settings run while other, unrelated settings are invalid. */
 function haveNoIssues(
   payload: z.core.ParsePayload,
