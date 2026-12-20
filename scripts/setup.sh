@@ -389,9 +389,12 @@ registry_ok() {
 sa_exists() { gc iam service-accounts describe "$1" >/dev/null 2>&1; }
 
 service_accounts_ok() {
+  local website_roles deploy_roles
+  website_roles=$(project_roles "serviceAccount:$WEBSITE_SA") || return 1
+  deploy_roles=$(project_roles "serviceAccount:$DEPLOY_SA") || return 1
   sa_exists "$WEBSITE_SA" && sa_exists "$DEPLOY_SA" &&
-    [[ $(project_roles "serviceAccount:$WEBSITE_SA") == "" ]] &&
-    [[ $(project_roles "serviceAccount:$DEPLOY_SA") == "roles/run.developer" ]] &&
+    [[ "$website_roles" == "" ]] &&
+    [[ "$deploy_roles" == "roles/run.developer" ]] &&
     gc artifacts repositories get-iam-policy "$REGISTRY" --location="$GCP_REGION" --format=json |
     has_binding roles/artifactregistry.writer "serviceAccount:$DEPLOY_SA" &&
     gc iam service-accounts get-iam-policy "$WEBSITE_SA" --format=json |
@@ -457,13 +460,15 @@ db_works() {
   " >/dev/null 2>&1
 }
 
-# Google answers a sign-in request with an error page (400 or 401) when the
-# client ID is unknown or the redirect address isn't registered.
+# Google sends a sign-in request to its error page (/signin/oauth/error) when
+# the client ID is unknown or the redirect address isn't registered, and to
+# the sign-in page when both are right.
 redirect_ok() {
-  local code
-  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 \
-    "https://accounts.google.com/o/oauth2/v2/auth?client_id=$(uri "$GOOGLE_CLIENT_ID")&redirect_uri=$(uri "$1")&response_type=code&scope=openid")
-  [[ "$code" == 2* || "$code" == 3* ]]
+  local answer
+  answer=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 \
+    "https://accounts.google.com/o/oauth2/v2/auth?client_id=$(uri "$GOOGLE_CLIENT_ID")&redirect_uri=$(uri "$1")&response_type=code&scope=openid") ||
+    return 1
+  [[ "$answer" == 3* && "$answer" != */signin/oauth/error* ]]
 }
 
 # Exchanging a made-up code fails with invalid_grant when the client ID and
@@ -552,7 +557,7 @@ repo_settings_ok() {
 run_wizard() {
 
 TOTAL_STAGES=17
-cd "$(git rev-parse --show-toplevel)"
+cd "$(dirname "$0")/.." || exit 1
 ENV_FILE=".env.setup"
 trap 'rc=$?; if ((rc != 0)) && [[ -z "$FAIL_SHOWN" ]]; then printf "\n"; warn "Stopped (exit $rc)."; note "Run scripts/setup.sh again to continue: finished stages are skipped."; fi' EXIT
 
@@ -603,8 +608,13 @@ else
   for env in production jobs; do
     gh api -X PUT "repos/$REPO/environments/$env" --input - >/dev/null \
       <<<'{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
-    for id in $(gh api "repos/$REPO/environments/$env/deployment-branch-policies" \
-      --jq '.branch_policies[] | select(.name != "main" or (.type // "branch") != "branch") | .id'); do
+    extra=$(gh api "repos/$REPO/environments/$env/deployment-branch-policies" \
+      --jq '.branch_policies[] | select(.name != "main" or (.type // "branch") != "branch") | .id' 2>/dev/null || true)
+    if [[ -n "$extra" ]]; then
+      confirm "$env lets other branches or tags deploy. Remove those rules so only main can?" ||
+        fail "Stopped: $env must be usable only from main."
+    fi
+    for id in $extra; do
       gh api -X DELETE "repos/$REPO/environments/$env/deployment-branch-policies/$id" >/dev/null
     done
     if [[ -z $(gh api "repos/$REPO/environments/$env/deployment-branch-policies" \
@@ -655,6 +665,7 @@ else
       while IFS=$'\t' read -r id name; do step "$id  $name"; done <<<"$accounts"
       ask BILLING_ACCOUNT "Billing account ID to use:"
     fi
+    confirm "Link billing account $BILLING_ACCOUNT to $GCP_PROJECT_ID?" || fail "Stopped before linking billing."
     gcloud billing projects link "$GCP_PROJECT_ID" --billing-account="$BILLING_ACCOUNT" >/dev/null ||
       fail "Couldn't link billing account $BILLING_ACCOUNT."
   fi
@@ -698,7 +709,10 @@ stage "Artifact Registry and its cleanup rule"
 if registry_ok; then
   already_done "Artifact Registry $REGISTRY in $GCP_REGION with its cleanup rule"
 else
-  if ! gc artifacts repositories describe "$REGISTRY" --location="$GCP_REGION" >/dev/null 2>&1; then
+  if gc artifacts repositories describe "$REGISTRY" --location="$GCP_REGION" >/dev/null 2>&1; then
+    warn "$REGISTRY already exists. The cleanup rule deletes every image but the 10 newest and the one tagged production."
+    confirm "Set the cleanup rule on it?" || fail "Stopped before setting the cleanup rule."
+  else
     gc artifacts repositories create "$REGISTRY" --repository-format=docker --location="$GCP_REGION" \
       --description="Website images for Cloud Run; ghcr.io keeps every image" ||
       fail "Couldn't create the registry."
@@ -737,8 +751,8 @@ else
   retry gc iam service-accounts add-iam-policy-binding "$WEBSITE_SA" --member="serviceAccount:$DEPLOY_SA" \
     --role=roles/iam.serviceAccountUser >/dev/null || fail "Couldn't grant Service Account User."
   if ! service_accounts_ok; then
-    say "Project roles now: $WEBSITE_SA_NAME: [$(project_roles "serviceAccount:$WEBSITE_SA")]," \
-      "$DEPLOY_SA_NAME: [$(project_roles "serviceAccount:$DEPLOY_SA")]."
+    say "Project roles now: $WEBSITE_SA_NAME: [$(project_roles "serviceAccount:$WEBSITE_SA" || true)]."
+    say "Project roles now: $DEPLOY_SA_NAME: [$(project_roles "serviceAccount:$DEPLOY_SA" || true)]."
     fail "$WEBSITE_SA_NAME must have no project roles and $DEPLOY_SA_NAME only roles/run.developer: remove the others in IAM."
   fi
   passed "$DEPLOY_SA_NAME: Cloud Run Developer, Artifact Registry Writer on $REGISTRY, Service Account User on $WEBSITE_SA_NAME."
@@ -800,6 +814,7 @@ else
     --member=allUsers --role=roles/run.invoker >/dev/null || fail "Couldn't make the Website public."
   cloud_run_ok || fail "The Cloud Run service isn't as expected."
   WEBSITE_URL=$(service_json | jq -r '.status.url // empty')
+  [[ -n "$WEBSITE_URL" ]] || fail "Cloud Run doesn't report the Website's address."
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$WEBSITE_URL/health" || true)
   [[ "$code" =~ ^[234] ]] || fail "The Website at $WEBSITE_URL doesn't answer (HTTP $code)."
   passed "$SERVICE runs as $WEBSITE_SA_NAME, at most 2 instances, at $WEBSITE_URL"
@@ -822,6 +837,10 @@ else
     step "Copy the connection string (postgresql://…)."
     ask_secret DATABASE_URL "Paste the connection string:"
     [[ "$DATABASE_URL" =~ ^postgres(ql)?:// ]] || fail "That isn't a postgres:// or postgresql:// connection string."
+    if [[ "$DATABASE_URL" != *eu-central-1* ]]; then
+      warn "That database isn't in AWS Frankfurt (eu-central-1), the region chosen to sit near the Website."
+      confirm "Use it anyway?" || fail "Create the Neon project in AWS Europe (Frankfurt)."
+    fi
     say "Checking the database..."
     db_works "$DATABASE_URL" || fail "Couldn't connect and run select 1 with that connection string."
     write_env DATABASE_URL "$DATABASE_URL"
@@ -940,6 +959,7 @@ else
     step "Send /newbot. Name: YouTube Digest (what chats show)."
     step "Username: anything ending in bot, for example our_family_digest_bot."
     step "BotFather replies with a token (digits:letters). Copy it."
+    note "Already made the bot? Send /mybots, pick it, then API Token."
     ask_secret TELEGRAM_BOT_TOKEN "Paste the bot token:"
     TELEGRAM_BOT_USERNAME=$(bot_username) || fail "Telegram doesn't accept that token."
     write_env TELEGRAM_BOT_TOKEN "$TELEGRAM_BOT_TOKEN"
@@ -1010,11 +1030,10 @@ fi
 # ── 16 ─────────────────────────────────────────────────────────────────────
 stage "Telegram webhook"
 hook_url="$WEBSITE_URL$TELEGRAM_WEBHOOK_PATH"
-if has_secrets production TELEGRAM_WEBHOOK_SECRET &&
-  { [[ -z "$TELEGRAM_BOT_TOKEN" ]] || [[ $(webhook_url) == "$hook_url" ]]; }; then
+need_bot_token
+if has_secrets production TELEGRAM_WEBHOOK_SECRET && [[ $(webhook_url) == "$hook_url" ]]; then
   already_done "Telegram webhook and TELEGRAM_WEBHOOK_SECRET"
 else
-  need_bot_token
   if ! load TELEGRAM_WEBHOOK_SECRET; then
     TELEGRAM_WEBHOOK_SECRET=$(openssl rand -hex 32)
     write_env TELEGRAM_WEBHOOK_SECRET "$TELEGRAM_WEBHOOK_SECRET"
@@ -1037,6 +1056,10 @@ if repo_settings_ok; then
 else
   say "main: PRs only, green check, up to date, no force-push, no approvals needed."
   say "Merges: squash only, with the PR title and body; auto-merge; merged branches deleted."
+  if gh api "repos/$REPO/branches/main/protection" >/dev/null 2>&1; then
+    warn "main already has branch protection; this replaces all of it with the rules above."
+    confirm "Replace it?" || fail "Stopped before changing branch protection."
+  fi
   gh api -X PATCH "repos/$REPO" -F allow_squash_merge=true -F allow_merge_commit=false \
     -F allow_rebase_merge=false -F allow_auto_merge=true -F delete_branch_on_merge=true \
     -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY >/dev/null

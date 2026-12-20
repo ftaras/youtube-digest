@@ -12,5 +12,5 @@ The Website, Video Finder, Summary Writer and Digest Sender are one container im
 ## Consequences
 
 - Cloud Run needs a billing account with a card. A budget alert and a cap on instances keep the risk small.
-- Moving to another host means rewriting the deploy and rollback steps, nothing else.
+- Moving to another host means rewriting the deploy and rollback steps, and registering the new address as the Google sign-in redirect and the Telegram webhook (`scripts/setup.sh` does both).
 - The image must stay small, because every job run downloads it onto a fresh runner.
