@@ -206,8 +206,10 @@ finish() {
 #
 # What you type is kept in .env.setup (mode 0600, gitignored), not in .env, so
 # local development never points at production. Every value also goes to its
-# GitHub environment the moment it is captured, and a stage counts as done once
-# its GitHub secrets exist. Secret values are never printed or put on a
+# GitHub environment the moment it is captured. A stage counts as done once its
+# GitHub secrets exist and, when .env.setup still has the value, that value
+# passes its check again. GitHub never reveals a secret's value, so without
+# .env.setup a re-run can only see that the secret is set. Secret values are never printed or put on a
 # command line: curl gets them through a file descriptor, gh through stdin,
 # and node and jq through the environment.
 #
@@ -565,6 +567,60 @@ need_bot_token() {
   write_env TELEGRAM_BOT_TOKEN "$TELEGRAM_BOT_TOKEN"
 }
 
+# ── Re-checks of saved values, for stages whose secrets already exist ────────
+
+RECHECK_NOTE=""
+
+# rechecked KEY CHECK... succeeds when .env.setup has no value for KEY, or
+# when CHECK, given the saved value, succeeds (0) or can't tell (2). On
+# success RECHECK_NOTE says which; on failure the stage runs again.
+rechecked() {
+  local key="$1" value rc=0
+  shift
+  RECHECK_NOTE="set in an earlier run; not re-checked, as GitHub doesn't reveal secret values"
+  value=$(_existing "$key" || true)
+  [[ -n "$value" ]] || return 0
+  "$@" "$value" || rc=$?
+  case "$rc" in
+    0) RECHECK_NOTE="saved value re-checked" ;;
+    2) ;;
+    *)
+      warn "The saved $key no longer passes its check, so this stage runs again."
+      return 1
+      ;;
+  esac
+}
+
+# shellcheck disable=SC2329 # called through rechecked
+database_saved_ok() { db_works "$1" || return 1; }
+# shellcheck disable=SC2329 # called through rechecked
+google_saved_ok() {
+  load GOOGLE_CLIENT_ID || return 1
+  GOOGLE_CLIENT_SECRET="$1"
+  client_secret_ok || return 1
+}
+# shellcheck disable=SC2329 # called through rechecked
+youtube_saved_ok() { youtube_key_ok "$1" || return 1; }
+# shellcheck disable=SC2329 # called through rechecked
+gemini_saved_ok() {
+  gemini_key_ok "$1" || return 1
+  case "$(gemini_key_billing "$1")" in SAME | True) return 1 ;; esac
+}
+# shellcheck disable=SC2329 # called through rechecked
+bot_token_saved_ok() {
+  local TELEGRAM_BOT_TOKEN="$1"
+  bot_username >/dev/null || return 1
+}
+# "typing" is the quietest message a bot can send: it fails if the bot can't
+# write to the chat, without leaving a message there.
+# shellcheck disable=SC2329 # called through rechecked
+chat_saved_ok() {
+  [[ -n "$TELEGRAM_BOT_TOKEN" ]] || return 2
+  CHAT="$1" jq -nc '{chat_id: env.CHAT, action: "typing"}' |
+    tg sendChatAction -H 'Content-Type: application/json' --data-binary @- 2>/dev/null |
+    jq -e .ok >/dev/null 2>&1 || return 1
+}
+
 webhook_url() { tg getWebhookInfo 2>/dev/null | jq -r '.result.url // empty'; }
 
 repo_settings_ok() {
@@ -856,8 +912,8 @@ WEBSITE_URLS=$(printf '%s\n%s\n' "$WEBSITE_URL" "$(website_urls)" | awk 'NF && !
 
 # ── 9 ──────────────────────────────────────────────────────────────────────
 stage "Neon database"
-if has_secrets production DATABASE_URL && has_secrets jobs DATABASE_URL; then
-  already_done "DATABASE_URL in production and jobs"
+if has_secrets production DATABASE_URL && has_secrets jobs DATABASE_URL && rechecked DATABASE_URL database_saved_ok; then
+  already_done "DATABASE_URL in production and jobs ($RECHECK_NOTE)"
 else
   if ! load DATABASE_URL || ! db_works "$DATABASE_URL"; then
     open_url "https://console.neon.tech/app/projects"
@@ -883,8 +939,8 @@ fi
 
 # ── 10 ─────────────────────────────────────────────────────────────────────
 stage "Google sign-in client"
-if has_secrets production GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; then
-  already_done "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in production"
+if has_secrets production GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET && rechecked GOOGLE_CLIENT_SECRET google_saved_ok; then
+  already_done "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in production ($RECHECK_NOTE)"
 else
   if ! { load GOOGLE_CLIENT_ID && load GOOGLE_CLIENT_SECRET; }; then
     say "First, the consent screen people see when they sign in."
@@ -956,8 +1012,8 @@ fi
 
 # ── 11 ─────────────────────────────────────────────────────────────────────
 stage "YouTube Data API key"
-if has_secrets production YOUTUBE_API_KEY && has_secrets jobs YOUTUBE_API_KEY; then
-  already_done "YOUTUBE_API_KEY in production and jobs"
+if has_secrets production YOUTUBE_API_KEY && has_secrets jobs YOUTUBE_API_KEY && rechecked YOUTUBE_API_KEY youtube_saved_ok; then
+  already_done "YOUTUBE_API_KEY in production and jobs ($RECHECK_NOTE)"
 else
   if ! load YOUTUBE_API_KEY || ! youtube_key_ok "$YOUTUBE_API_KEY"; then
     say "Creating an API key in $GCP_PROJECT_ID that can call only the YouTube Data API..."
@@ -982,8 +1038,8 @@ fi
 
 # ── 12 ─────────────────────────────────────────────────────────────────────
 stage "Gemini API key"
-if has_secrets jobs GEMINI_API_KEY; then
-  already_done "GEMINI_API_KEY in jobs"
+if has_secrets jobs GEMINI_API_KEY && rechecked GEMINI_API_KEY gemini_saved_ok; then
+  already_done "GEMINI_API_KEY in jobs ($RECHECK_NOTE)"
 else
   if ! load GEMINI_API_KEY || ! gemini_key_ok "$GEMINI_API_KEY"; then
     warn "The key must come from a Google project WITHOUT billing, not $GCP_PROJECT_ID:"
@@ -1010,8 +1066,8 @@ fi
 
 # ── 13 ─────────────────────────────────────────────────────────────────────
 stage "Telegram bot"
-if has_secrets production TELEGRAM_BOT_TOKEN && has_secrets jobs TELEGRAM_BOT_TOKEN; then
-  already_done "TELEGRAM_BOT_TOKEN in production and jobs"
+if has_secrets production TELEGRAM_BOT_TOKEN && has_secrets jobs TELEGRAM_BOT_TOKEN && rechecked TELEGRAM_BOT_TOKEN bot_token_saved_ok; then
+  already_done "TELEGRAM_BOT_TOKEN in production and jobs ($RECHECK_NOTE)"
   load TELEGRAM_BOT_TOKEN || true
   load TELEGRAM_BOT_USERNAME || true
 else
@@ -1034,11 +1090,11 @@ fi
 
 # ── 14 ─────────────────────────────────────────────────────────────────────
 stage "Your Telegram chat for failure alerts"
-if has_secrets jobs ADMIN_TELEGRAM_CHAT_ID; then
-  already_done "ADMIN_TELEGRAM_CHAT_ID in jobs"
+if has_secrets jobs ADMIN_TELEGRAM_CHAT_ID && rechecked ADMIN_TELEGRAM_CHAT_ID chat_saved_ok; then
+  already_done "ADMIN_TELEGRAM_CHAT_ID in jobs ($RECHECK_NOTE)"
 else
   need_bot_token
-  if ! load ADMIN_TELEGRAM_CHAT_ID; then
+  if ! load ADMIN_TELEGRAM_CHAT_ID || ! chat_saved_ok "$ADMIN_TELEGRAM_CHAT_ID"; then
     [[ -n "$TELEGRAM_BOT_USERNAME" ]] || TELEGRAM_BOT_USERNAME=$(bot_username)
     say "Failed scheduled runs send you a Telegram message. To find your chat with the bot:"
     open_url "https://t.me/$TELEGRAM_BOT_USERNAME"
