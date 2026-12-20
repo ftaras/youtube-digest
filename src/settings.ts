@@ -38,6 +38,9 @@ const schemas = {
     ADMIN_EMAIL: email,
     WEBSITE_TELEGRAM_CODE_MINUTES: positiveWholeNumber(15),
     DISPLAY_TIME_ZONE: displayTimeZone,
+    // Set by the image build and by Cloud Run, not by people.
+    APP_VERSION: z.string().default("dev"),
+    PORT: positiveWholeNumber(8080),
   }),
   videoFinder: z.object({
     DATABASE_URL: databaseUrl,
@@ -79,6 +82,10 @@ const schemas = {
     TELEGRAM_BOT_TOKEN: required,
     DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: positiveWholeNumber(20),
     DISPLAY_TIME_ZONE: displayTimeZone,
+  }),
+  // Applies migrations before a deploy and in the CI smoke test.
+  migrate: z.object({
+    DATABASE_URL: databaseUrl,
   }),
 };
 

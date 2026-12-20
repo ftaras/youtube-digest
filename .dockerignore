@@ -1,0 +1,15 @@
+# Docs-only paths, the same list the deploy skips (spec #3), so a docs-only
+# change can never change the image. `*.md` matches root files only.
+docs/
+*.md
+.claude/
+.agents/
+
+# Built inside the image, local only, or secret
+.git/
+node_modules/
+dist/
+coverage/
+.scratch/
+.env
+.env.*

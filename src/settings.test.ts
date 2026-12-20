@@ -38,6 +38,7 @@ const partPrefixes = {
   videoFinder: "VIDEO_FINDER_",
   summaryWriter: "SUMMARY_WRITER_",
   digestSender: "DIGEST_SENDER_",
+  migrate: "MIGRATE_",
 } satisfies Record<StartCommand, string>;
 
 const startCommands = Object.keys(partPrefixes) as StartCommand[];
@@ -72,6 +73,8 @@ describe("loadSettings", () => {
       ...websiteRequired,
       WEBSITE_TELEGRAM_CODE_MINUTES: 15,
       DISPLAY_TIME_ZONE: "Europe/Kyiv",
+      APP_VERSION: "dev",
+      PORT: 8080,
     });
   });
 
@@ -102,6 +105,12 @@ describe("loadSettings", () => {
       ...digestSenderRequired,
       DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: 20,
       DISPLAY_TIME_ZONE: "Europe/Kyiv",
+    });
+  });
+
+  it("gives the migrate command only the database URL", () => {
+    expect(loadSettings("migrate", websiteRequired)).toEqual({
+      DATABASE_URL: websiteRequired.DATABASE_URL,
     });
   });
 

@@ -6,7 +6,7 @@ It is also a learning project: the full software lifecycle with AI coding agents
 
 ## Status
 
-The v1 requirements are settled and recorded in the docs below. The app itself is not built yet.
+The v1 requirements are settled and recorded in the docs below. The app is being built ticket by ticket: so far the Website answers only `/health`.
 
 ## How it will work
 
@@ -37,3 +37,12 @@ npm run check   # typecheck, lint, format check and tests, the same as CI
 ```
 
 Every setting the app reads is listed in [`.env.example`](.env.example), with its default and what it does.
+
+Every part ships in one image. To build it and start the Website, with the settings in `.env`:
+
+```sh
+docker build --build-arg APP_VERSION="$(git rev-parse HEAD)" --tag youtube-digest .
+docker run --rm --env-file .env youtube-digest node dist/db/migrate-main.js
+docker run --rm --env-file .env --publish 8080:8080 youtube-digest
+curl localhost:8080/health
+```
