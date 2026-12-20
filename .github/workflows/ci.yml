@@ -52,7 +52,7 @@ jobs:
       - name: Note the image size
         run: |
           size=$(docker image inspect app:ci --format '{{.Size}}' | numfmt --to=iec)
-          echo "Image size, unpacked: $size" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Image size, compressed (what each job run downloads): $size" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Smoke-test the image
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
