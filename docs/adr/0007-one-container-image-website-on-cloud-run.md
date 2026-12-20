@@ -13,4 +13,4 @@ The Website, Video Finder, Summary Writer and Digest Sender are one container im
 
 - Cloud Run needs a billing account with a card. A budget alert and a cap on instances keep the risk small.
 - Moving to another host means rewriting the deploy and rollback steps, nothing else.
-- The image must stay small, because every hourly job downloads it onto a fresh runner.
+- The image must stay small, because every job run downloads it onto a fresh runner.
