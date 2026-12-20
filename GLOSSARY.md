@@ -49,7 +49,7 @@ A periodic message to a **User**, sent on the **Digest schedule**, listing the *
 _Avoid_: Newsletter, report, notification
 
 **Digest schedule**:
-How often **Digests** go out, and at what time of day in which time zone. One Digest schedule applies to the whole app, the same for every **User**.
+How often and when **Digests** go out. One Digest schedule applies to the whole app, the same for every **User**.
 _Avoid_: Delivery time, send time, period
 
 ### Channel status

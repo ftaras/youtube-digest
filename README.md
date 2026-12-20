@@ -1,6 +1,6 @@
 # YouTube Digest
 
-Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every Video they publish while a User is subscribed, and sends each User a periodic Digest in Telegram (daily by default, configurable through an environment variable), so they can decide what is worth watching in full.
+Watches the YouTube Channels each User subscribes to, writes a short AI Summary of every Video they publish while a User is subscribed, and sends each User a periodic Digest in Telegram (how often is set by the Digest Sender's schedule), so they can decide what is worth watching in full.
 
 It is also a learning project: the full software lifecycle with AI coding agents (Claude Code first), from requirements and spec-driven tickets through TDD and CI/CD to deployment, driven by [Matt Pocock's skills](https://github.com/mattpocock/skills).
 
@@ -10,12 +10,12 @@ The v1 requirements are settled and recorded in the docs below. The app itself i
 
 ## How it will work
 
-| Part           | Runs on                | Does                                                                                                                      |
-| -------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Website        | Google Cloud Run       | Google sign-in for people on the Allowlist, managing Subscriptions, Notes and Tags, connecting Telegram, Summaries, Retry |
-| Video Finder   | GitHub Actions, hourly | Finds new Videos on every Channel                                                                                         |
-| Summary Writer | GitHub Actions, hourly | Gives each Video's YouTube link to Gemini and saves the Summary                                                           |
-| Digest Sender  | GitHub Actions, hourly | Sends each User their Digest on the Digest schedule                                                                       |
+| Part           | Runs on                                                         | Does                                                                                                                      |
+| -------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Website        | Google Cloud Run                                                | Google sign-in for people on the Allowlist, managing Subscriptions, Notes and Tags, connecting Telegram, Summaries, Retry |
+| Video Finder   | GitHub Actions, scheduled (hourly by default)                   | Finds new Videos on every Channel                                                                                         |
+| Summary Writer | GitHub Actions, scheduled (hourly by default)                   | Gives each Video's YouTube link to Gemini and saves the Summary                                                           |
+| Digest Sender  | GitHub Actions, scheduled (its schedule is the Digest schedule) | Sends each User their Digest every time it runs                                                                           |
 
 Summary Writer is a role: v1 has one kind, the **Gemini Summary Writer**, which gives Gemini each Video's YouTube link (ADR 0003). Other kinds, such as one using a local model, can later take Videos from the same database.
 
