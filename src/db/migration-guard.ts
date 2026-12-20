@@ -19,8 +19,9 @@ const nonAdditive = [
  * The statements in a migration that do more than add, each with its
  * whitespace collapsed. Comments are ignored. A guard, not a SQL parser: when
  * unsure it names the statement. The removal ADR 0005 allows in a later
- * release, once no running version uses the old shape, needs an explicit
- * exception in the migrations test, reviewed in its PR.
+ * release, once no running version uses the old shape, will be flagged too:
+ * the migrations test has no exceptions yet, so the first such removal adds a
+ * way to allow it, reviewed in its PR.
  */
 export function findNonAdditiveStatements(sql: string): string[] {
   return sql
