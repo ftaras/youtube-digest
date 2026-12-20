@@ -14,15 +14,33 @@ const websiteRequired = {
   ADMIN_EMAIL: "admin@example.com",
 };
 
-/** Every required setting of every start command, each set to a valid value. */
-const everyRequired = { ...websiteRequired, GEMINI_API_KEY: "gemini-api-key" };
+const videoFinderRequired = {
+  DATABASE_URL: websiteRequired.DATABASE_URL,
+  YOUTUBE_API_KEY: websiteRequired.YOUTUBE_API_KEY,
+};
 
-const partPrefixes = [
-  ["website", "WEBSITE_"],
-  ["videoFinder", "VIDEO_FINDER_"],
-  ["summaryWriter", "SUMMARY_WRITER_"],
-  ["digestSender", "DIGEST_SENDER_"],
-] as const satisfies readonly (readonly [StartCommand, string])[];
+const summaryWriterRequired = {
+  DATABASE_URL: websiteRequired.DATABASE_URL,
+  GEMINI_API_KEY: "gemini-api-key",
+};
+
+const digestSenderRequired = {
+  DATABASE_URL: websiteRequired.DATABASE_URL,
+  TELEGRAM_BOT_TOKEN: websiteRequired.TELEGRAM_BOT_TOKEN,
+};
+
+/** Every required setting of every start command: the credentials. */
+const everyRequired = { ...websiteRequired, ...summaryWriterRequired };
+
+/** Each start command's own prefix; the compiler insists on every command. */
+const partPrefixes = {
+  website: "WEBSITE_",
+  videoFinder: "VIDEO_FINDER_",
+  summaryWriter: "SUMMARY_WRITER_",
+  digestSender: "DIGEST_SENDER_",
+} satisfies Record<StartCommand, string>;
+
+const startCommands = Object.keys(partPrefixes) as StartCommand[];
 
 /** Wraps `values` so that every name looked up in it is recorded. */
 function recordingEnv(values: Record<string, string>) {
@@ -58,13 +76,8 @@ describe("loadSettings", () => {
   });
 
   it("gives the Video Finder its required settings and the spec's defaults", () => {
-    const required = {
-      DATABASE_URL: websiteRequired.DATABASE_URL,
-      YOUTUBE_API_KEY: "youtube-api-key",
-    };
-
-    expect(loadSettings("videoFinder", required)).toEqual({
-      ...required,
+    expect(loadSettings("videoFinder", videoFinderRequired)).toEqual({
+      ...videoFinderRequired,
       VIDEO_FINDER_MAX_VIDEO_LENGTH_MINUTES: 180,
       VIDEO_FINDER_UNAVAILABLE_AFTER_HOURS: 24,
       VIDEO_FINDER_UPCOMING_GIVE_UP_DAYS: 7,
@@ -73,13 +86,8 @@ describe("loadSettings", () => {
   });
 
   it("gives the Summary Writer its required settings and the spec's defaults", () => {
-    const required = {
-      DATABASE_URL: websiteRequired.DATABASE_URL,
-      GEMINI_API_KEY: "gemini-api-key",
-    };
-
-    expect(loadSettings("summaryWriter", required)).toEqual({
-      ...required,
+    expect(loadSettings("summaryWriter", summaryWriterRequired)).toEqual({
+      ...summaryWriterRequired,
       SUMMARY_WRITER_MAX_ATTEMPTS: 3,
       SUMMARY_WRITER_WAIT_BETWEEN_ATTEMPTS_MINUTES: 45,
       SUMMARY_WRITER_STUCK_PROCESSING_MINUTES: 15,
@@ -90,13 +98,8 @@ describe("loadSettings", () => {
   });
 
   it("gives the Digest Sender its required settings and the spec's defaults", () => {
-    const required = {
-      DATABASE_URL: websiteRequired.DATABASE_URL,
-      TELEGRAM_BOT_TOKEN: "telegram-bot-token",
-    };
-
-    expect(loadSettings("digestSender", required)).toEqual({
-      ...required,
+    expect(loadSettings("digestSender", digestSenderRequired)).toEqual({
+      ...digestSenderRequired,
       DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: 20,
       DISPLAY_TIME_ZONE: "Europe/Kyiv",
     });
@@ -122,8 +125,7 @@ describe("loadSettings", () => {
   it("uses a set value instead of the default", () => {
     expect(
       loadSettings("digestSender", {
-        DATABASE_URL: websiteRequired.DATABASE_URL,
-        TELEGRAM_BOT_TOKEN: "telegram-bot-token",
+        ...digestSenderRequired,
         DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: "5",
         DISPLAY_TIME_ZONE: "Europe/Lisbon",
       }),
@@ -206,46 +208,42 @@ describe("loadSettings", () => {
   it("treats an empty value as not set", () => {
     expect(() =>
       loadSettings("summaryWriter", {
+        ...summaryWriterRequired,
         DATABASE_URL: "",
-        GEMINI_API_KEY: "gemini-api-key",
         SUMMARY_WRITER_MAX_ATTEMPTS: "",
       }),
     ).toThrow(/:\n {2}DATABASE_URL is missing$/);
 
     expect(
       loadSettings("summaryWriter", {
-        DATABASE_URL: websiteRequired.DATABASE_URL,
-        GEMINI_API_KEY: "gemini-api-key",
+        ...summaryWriterRequired,
         SUMMARY_WRITER_MAX_ATTEMPTS: "",
       }),
     ).toMatchObject({ SUMMARY_WRITER_MAX_ATTEMPTS: 3 });
   });
 
-  it.each(partPrefixes)(
-    "%s reads no other part's settings",
-    (command, ownPrefix) => {
-      const otherPrefixes = partPrefixes
-        .map(([, prefix]) => prefix)
-        .filter((prefix) => prefix !== ownPrefix);
-      // Every part's tunable settings are present, so reading one would show.
-      const { env, read } = recordingEnv({
-        ...everyRequired,
-        VIDEO_FINDER_MAX_VIDEO_LENGTH_MINUTES: "180",
-        SUMMARY_WRITER_MAX_ATTEMPTS: "3",
-        DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: "20",
-        WEBSITE_TELEGRAM_CODE_MINUTES: "15",
-      });
+  it.each(startCommands)("%s reads no other part's settings", (command) => {
+    const otherPrefixes = Object.values(partPrefixes).filter(
+      (prefix) => prefix !== partPrefixes[command],
+    );
+    // Every part's tunable settings are present, so reading one would show.
+    const { env, read } = recordingEnv({
+      ...everyRequired,
+      VIDEO_FINDER_MAX_VIDEO_LENGTH_MINUTES: "180",
+      SUMMARY_WRITER_MAX_ATTEMPTS: "3",
+      DIGEST_SENDER_MAX_VIDEOS_PER_DIGEST: "20",
+      WEBSITE_TELEGRAM_CODE_MINUTES: "15",
+    });
 
-      loadSettings(command, env);
+    loadSettings(command, env);
 
-      expect(read).toContain("DATABASE_URL");
-      expect(
-        [...read].filter((name) =>
-          otherPrefixes.some((prefix) => name.startsWith(prefix)),
-        ),
-      ).toEqual([]);
-    },
-  );
+    expect(read).toContain("DATABASE_URL");
+    expect(
+      [...read].filter((name) =>
+        otherPrefixes.some((prefix) => name.startsWith(prefix)),
+      ),
+    ).toEqual([]);
+  });
 });
 
 describe(".env.example", () => {
@@ -255,7 +253,7 @@ describe(".env.example", () => {
 
   it("lists every setting a start command reads, each with a one-line explanation", () => {
     const readByAnyCommand = new Set<string>();
-    for (const [command] of partPrefixes) {
+    for (const command of startCommands) {
       const { env, read } = recordingEnv(everyRequired);
       loadSettings(command, env);
       for (const name of read) readByAnyCommand.add(name);
@@ -266,7 +264,16 @@ describe(".env.example", () => {
     ).toEqual([]);
   });
 
-  it.each(partPrefixes)("shows the defaults %s uses", (command) => {
+  it("leaves only the credentials blank, so every other setting shows its default", () => {
+    expect(
+      [...listed]
+        .filter(([, { value }]) => value === "")
+        .map(([name]) => name)
+        .sort(),
+    ).toEqual(Object.keys(everyRequired).sort());
+  });
+
+  it.each(startCommands)("shows the defaults %s uses", (command) => {
     const listedValues = Object.fromEntries(
       [...listed].map(([name, { value }]) => [name, value]),
     );
