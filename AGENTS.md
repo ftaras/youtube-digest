@@ -24,6 +24,7 @@ This lists what is installed. Before adding a dependency, service or piece of in
 - `npm run db:generate`: write the next migration from changes to `src/db/schema.ts`. Migrations are generated, then reviewed.
 - `npm run format`: apply Prettier.
 - `npm run build`: compile `src/` to `dist/`, as the image does.
+- `scripts/setup.sh`: the one-time setup wizard for Google Cloud, Neon, Google sign-in, Telegram and GitHub. A human runs it; an agent only edits it. A ticket that adds a production secret or a piece of infrastructure adds a stage there.
 
 ## Workflow
 

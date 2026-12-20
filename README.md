@@ -46,3 +46,14 @@ docker run --rm --env-file .env youtube-digest node dist/commands/migrate.js
 docker run --rm --env-file .env --publish 8080:8080 youtube-digest
 curl localhost:8080/health
 ```
+
+## One-time setup
+
+Production needs a Google Cloud project, a Neon database, a Google sign-in client, a Telegram bot, and GitHub environments, secrets and repository settings. A guided script walks you through all of it, opening each page and checking each step:
+
+```sh
+npm ci
+scripts/setup.sh
+```
+
+It needs `gh`, `gcloud`, `jq`, `openssl` and `curl`. Re-running it skips the steps already done. What you type is kept in `.env.setup` (gitignored) so a re-run can resume; GitHub holds every secret, so you can delete that file afterwards.
