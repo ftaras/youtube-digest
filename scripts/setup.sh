@@ -491,16 +491,20 @@ client_secret_ok() {
     jq -e '.error == "invalid_grant"' >/dev/null
 }
 
-google_client_ok() {
+# redirect_addresses prints every sign-in redirect address, one a line.
+redirect_addresses() {
   local url
-  while IFS= read -r url; do
-    redirect_ok "$url$GOOGLE_CALLBACK_PATH" ||
-      { GOOGLE_PROBLEM="Google rejects the client ID, or $url$GOOGLE_CALLBACK_PATH isn't a redirect address."; return 1; }
-  done <<<"$WEBSITE_URLS"
-  redirect_ok "$LOCAL_WEBSITE$GOOGLE_CALLBACK_PATH" ||
-    { GOOGLE_PROBLEM="Google rejects the local redirect address."; return 1; }
-  client_secret_ok ||
-    { GOOGLE_PROBLEM="Google rejects the client secret."; return 1; }
+  while IFS= read -r url; do printf '%s%s\n' "$url" "$GOOGLE_CALLBACK_PATH"; done <<<"$WEBSITE_URLS"
+  printf '%s%s\n' "$LOCAL_WEBSITE" "$GOOGLE_CALLBACK_PATH"
+}
+
+# redirects_ok checks every redirect address with Google; on failure it puts
+# the address in GOOGLE_PROBLEM.
+redirects_ok() {
+  local address
+  while IFS= read -r address; do
+    redirect_ok "$address" || { GOOGLE_PROBLEM="Google doesn't accept $address as a redirect address."; return 1; }
+  done < <(redirect_addresses)
 }
 
 # youtube_key_name prints the resource name of the wizard's YouTube key, if any.
@@ -887,8 +891,7 @@ else
     open_url "https://console.cloud.google.com/auth/clients/create?project=$GCP_PROJECT_ID"
     step "Application type: Web application. Name: Website."
     step "Authorized redirect URIs: click Add URI for each of these addresses:"
-    while IFS= read -r url; do say "      $url$GOOGLE_CALLBACK_PATH"; done <<<"$WEBSITE_URLS"
-    say "      $LOCAL_WEBSITE$GOOGLE_CALLBACK_PATH"
+    while IFS= read -r address; do say "      $address"; done < <(redirect_addresses)
     if [[ $(grep -c . <<<"$WEBSITE_URLS") -lt 2 ]]; then
       warn "Cloud Run reported only one run.app address. If it shows a second one later, add it here too."
     fi
@@ -900,17 +903,44 @@ else
     [[ -n "$GOOGLE_CLIENT_SECRET" ]] || fail "The Client secret is empty."
     write_env GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
   fi
-  say "Checking every redirect address and the secret with Google..."
-  until google_client_ok; do
+  # The secret check relies on OAuth's standard error codes and also catches a
+  # wrong Client ID, so it can't be skipped.
+  say "Checking the Client ID and secret with Google..."
+  until client_secret_ok; do
+    warn "Google rejects the Client ID or the Client secret."
+    note "A new client can take a few minutes to work. If a value is wrong, delete its line from .env.setup."
+    confirm "Check again?" || fail "Google rejected the Client ID or secret."
+  done
+  # The redirect check relies on where Google's error page redirects today,
+  # which Google doesn't document; if that changes, it can be skipped.
+  say "Checking every redirect address with Google..."
+  redirects_checked=1
+  until redirects_ok; do
     warn "$GOOGLE_PROBLEM"
     note "A new client can take a few minutes to work. Add a missing address under Clients → Website:"
     note "https://console.cloud.google.com/auth/clients?project=$GCP_PROJECT_ID"
-    note "If the Client ID or secret is wrong, delete its line from .env.setup."
-    confirm "Check again?" || fail "The Google sign-in client didn't pass its check."
+    printf '  %s? [Enter] check again · [c] continue anyway · [s] stop%s ' "$YELLOW" "$RESET"
+    read -r reply || reply=s
+    case "$reply" in
+      [Ss]*) fail "Google didn't accept every redirect address." ;;
+      [Cc]*)
+        say "Compare these with the client's Authorized redirect URIs on that page:"
+        while IFS= read -r address; do say "      $address"; done < <(redirect_addresses)
+        if confirm "Are all of them listed there?"; then
+          redirects_checked=""
+          SKIPPED+=("Google sign-in: the redirect check was skipped. Once sign-in ships (#11), sign in on each of: $(redirect_addresses | tr '\n' ' ')")
+          break
+        fi
+        ;;
+    esac
   done
   put_secret production GOOGLE_CLIENT_ID "$GOOGLE_CLIENT_ID"
   put_secret production GOOGLE_CLIENT_SECRET "$GOOGLE_CLIENT_SECRET"
-  passed "Google accepts every redirect address and the secret."
+  if [[ -n "$redirects_checked" ]]; then
+    passed "Google accepts the Client ID, the secret and every redirect address."
+  else
+    passed "Google accepts the Client ID and the secret. Redirect addresses: checked by you, not by the wizard."
+  fi
   next
 fi
 
