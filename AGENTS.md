@@ -33,6 +33,7 @@ Default flow for any change: `/grill-with-docs` → `/to-spec` → `/to-tickets`
 - Every merge to `main` deploys to production, except merges that change only docs (`docs/`, root `*.md`, `.claude/`, `.agents/`). What is live is the image tagged `production` (ADR 0004): after a docs-only merge, a failed deploy or a rollback it is older than `main`, and `/health` shows its version. Each ticket gets a short-lived branch named `<type>/<short-name>`, a PR into `main`, and a squash merge.
 - PR titles follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, `ci:`). The squash commit takes the PR title.
 - Before asking for a merge, run `gh pr update-branch <number>` when the PR is behind `main`: branch protection merges only up-to-date branches with green CI.
+- A change to how the parts connect, run or deploy updates the matching diagram in `docs/architecture.md`. The diagrams show structure and flow only; numbers, settings and edge cases stay in the spec.
 - Database migrations and settings (environment variables) are additive: add tables, columns and settings, and remove or rename them only in a later release once no running version uses them. An applied migration is permanent; fix a mistake with a new migration. Why: `docs/adr/0005-additive-only-database-changes.md`.
 
 ## Constraints
