@@ -23,6 +23,7 @@ All parts ship as one container image and share one Postgres database. The targe
 
 ## Docs
 
+- [`docs/architecture.md`](docs/architecture.md): diagrams of how the parts talk to each other, where they run and how code reaches production. Start here if you are new.
 - [`GLOSSARY.md`](GLOSSARY.md): the project's vocabulary (User, Channel, Subscription, Video, Summary, Digest, Digest schedule, Channel and Video statuses).
 - [`docs/adr/`](docs/adr/): architecture decisions and the reasons behind them.
 - [`AGENTS.md`](AGENTS.md): instructions for AI coding agents, including commands and workflow rules.
