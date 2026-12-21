@@ -53,7 +53,7 @@ flowchart LR
     sender <--> db
 ```
 
-The [README](../README.md#how-it-will-work) says what each part does and where it runs. Each workflow file holds its part's cron. The Digest Sender's cron is the Digest schedule.
+The [README](../README.md#how-it-will-work) says what each part does and where it runs.
 
 ## 2. Where it runs
 
@@ -64,7 +64,8 @@ flowchart TB
     subgraph gh["GitHub"]
         repo["main"]
         ci["CI workflow"]
-        deploy["Deploy and Rollback workflows<br/>environment: production"]
+        deploy["Deploy workflow<br/>environment: production"]
+        rollback["Rollback workflow, run by hand<br/>environment: production"]
         jobs["Video Finder, Summary Writer,<br/>Digest Sender workflows<br/>environment: jobs"]
         keepalive["Keepalive workflow"]
         ghcr[("ghcr.io")]
@@ -92,8 +93,12 @@ flowchart TB
     deploy -- "new revision" --> run
     deploy -- "migrations" --> neon
     ar --> run
+    ghcr -- "earlier image" --> rollback
+    rollback -- "copy image if needed" --> ar
+    rollback -- "new revision" --> run
     ghcr -- "production image" --> jobs
     keepalive -- "re-enables schedules" --> jobs
+    keepalive -. "alert on failure" .-> tg
 
     run --> neon
     run --> oauth
@@ -107,7 +112,7 @@ flowchart TB
 
 ## 3. One image, one start command per part
 
-Every part ships in the one image built from the [`Dockerfile`](../Dockerfile) (ADR 0007). Each start command is a file in `src/commands/`. It checks only its own part's settings, so a background part never sees the Website's secrets. The Website serves requests; every other command does one run and exits.
+Every part ships in the one image built from the [`Dockerfile`](../Dockerfile) (ADR 0007). Each start command is a file in `src/commands/`. It checks only its own part's settings. The two GitHub environments keep the Website's secrets away from the scheduled parts. The Website serves requests; every other command does one run and exits.
 
 ```mermaid
 flowchart LR
@@ -120,7 +125,7 @@ flowchart LR
 
 ## 4. Inside the code
 
-Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and the clock. They are the only thing tests fake. Settings is in diagram 3.
+Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and the clock. Settings is in diagram 3.
 
 ```mermaid
 flowchart TB
@@ -149,6 +154,7 @@ flowchart TB
 
     commands --> website
     commands --> domain
+    commands --> db
     website --> domain
     website --> adapters
     domain --> adapters
@@ -211,16 +217,16 @@ sequenceDiagram
     SW->>G: the Video's YouTube URL
     G-->>SW: Summary
     SW->>DB: save the Summary
-    DS->>DB: which finished Videos hasn't each User received?
+    DS->>DB: which Done, Error or Skipped Videos hasn't each User received?
     DS->>TG: the User's Digest
     DS->>DB: record what was received
 ```
 
-A finished Video is Done, Error or Skipped. Every run of these three parts writes a run record, which the Admin reads on the Statistics page.
+Every run of these three parts writes a run record, which the Admin reads on the Statistics page.
 
 ## 8. Signing in and connecting Telegram
 
-Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). The Website checks the Allowlist again on every request, so removing someone takes effect at once.
+Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). The Website checks the Allowlist again on every request, so removing someone takes effect on their next request.
 
 ```mermaid
 sequenceDiagram
@@ -231,7 +237,7 @@ sequenceDiagram
 
     P->>G: sign in with Google
     G-->>W: who this is
-    W->>DB: on the Allowlist?
+    W->>DB: the Admin, or on the Allowlist?
     alt allowed
         W-->>P: session
     else not allowed
@@ -261,7 +267,7 @@ sequenceDiagram
 
 ## 9. From a PR to production
 
-Every change goes through a PR and CI ([`ci.yml`](../.github/workflows/ci.yml)). A merge deploys unless it changes only docs; [`AGENTS.md`](../AGENTS.md) lists which paths count as docs. The live version is the image tagged `production`, so it can be older than `main`, and `/health` shows its commit.
+[`AGENTS.md`](../AGENTS.md) has the workflow rules. The live version is the image tagged `production`, so it can be older than `main`, and `/health` shows its commit.
 
 ```mermaid
 flowchart LR
@@ -276,7 +282,7 @@ flowchart LR
     health -- yes --> live(["Traffic moves,<br/>production tag moves"])
 ```
 
-A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback is the same check-then-switch with an earlier image. It never touches the database, because migrations and settings are only ever added (ADR 0005).
+A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
 
 ```mermaid
 sequenceDiagram
@@ -308,13 +314,14 @@ flowchart LR
 
 ## 10. Logs and alerts
 
-The repo is public, so workflow logs are public. The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run records, which only the Admin sees. A failed run messages the Admin on Telegram.
+Workflow logs are public (ADR 0002). The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run records, which only the Admin sees. A failed run messages the Admin on Telegram.
 
 ```mermaid
 flowchart LR
     job["Video Finder, Summary Writer<br/>or Digest Sender run"] --> logger["Safe logger"] --> log["Public workflow log"]
     job --> records[("Run records")] --> stats["Statistics page<br/>Admin only"]
     job -- "on failure" --> alert["Telegram alert<br/>to the Admin"]
+    keepalive["Keepalive run"] -- "on failure" --> alert
 ```
 
 ## 11. Tests
