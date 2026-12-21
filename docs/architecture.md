@@ -10,6 +10,8 @@ The diagrams show the v1 design: structure and flow only. The details live in on
 - What the words mean: [`GLOSSARY.md`](../GLOSSARY.md).
 - Commands, stack and workflow rules: [`AGENTS.md`](../AGENTS.md).
 
+Much of this isn't built yet. Before you look for a module or workflow in the code, check whether its ticket is closed.
+
 ## 1. The parts
 
 Four parts share one Postgres database and never call each other. They coordinate only through rows in it (ADR 0002). People use the Website and Telegram; the scheduled parts talk to outside services.
@@ -51,14 +53,7 @@ flowchart LR
     sender <--> db
 ```
 
-| Part           | Runs on                   | Job                                                    |
-| -------------- | ------------------------- | ------------------------------------------------------ |
-| Website        | Google Cloud Run          | Everything a User or the Admin does in a browser       |
-| Video Finder   | GitHub Actions, on a cron | Turns new uploads on Channels into Videos              |
-| Summary Writer | GitHub Actions, on a cron | Gets each New Video its Summary from Gemini (ADR 0003) |
-| Digest Sender  | GitHub Actions, on a cron | Sends each User the Videos they haven't received yet   |
-
-Each workflow file holds its part's cron. The Digest Sender's cron is the Digest schedule.
+The [README](../README.md#how-it-will-work) says what each part does and where it runs. Each workflow file holds its part's cron. The Digest Sender's cron is the Digest schedule.
 
 ## 2. Where it runs
 
@@ -89,18 +84,21 @@ flowchart TB
         yt["YouTube"]
     end
 
-    repo -- "every PR" --> ci
+    repo -- "PRs and pushes" --> ci
     repo -- "merge" --> deploy
     deploy -- "push image" --> ghcr
-    deploy -- "sign in, no key" --> wif
-    wif -- "push image, new revision" --> ar --> run
+    deploy -- "signs in, no key" --> wif
+    deploy -- "push image" --> ar
+    deploy -- "new revision" --> run
+    deploy -- "migrations" --> neon
+    ar --> run
     ghcr -- "production image" --> jobs
     keepalive -- "re-enables schedules" --> jobs
 
     run --> neon
     run --> oauth
     run --> yt
-    tg -- "webhook" --> run
+    run <-- "webhook and replies" --> tg
     jobs --> neon
     jobs --> gem
     jobs --> tg
@@ -122,7 +120,7 @@ flowchart LR
 
 ## 4. Inside the code
 
-Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and they are the only thing tests fake. The spec names the modules.
+Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and the clock. They are the only thing tests fake. Settings is in diagram 3.
 
 ```mermaid
 flowchart TB
@@ -146,12 +144,13 @@ flowchart TB
         a5["Clock"]
     end
 
-    db["src/db/<br/>Drizzle client, schema, migrations"]
+    db["src/db/<br/>Drizzle client, schema, migration runner"]
     pg[("Postgres")]
 
     commands --> website
     commands --> domain
     website --> domain
+    website --> adapters
     domain --> adapters
     domain --> db
     website --> db
@@ -184,7 +183,7 @@ stateDiagram-v2
     [*] --> Skipped : found, too long
     New --> Processing : claimed by a Summary Writer
     Processing --> Done : Summary written
-    Processing --> New : unsuccessful Attempt, usage limit or stuck
+    Processing --> New : no Summary yet, Attempts left
     Processing --> Error : no Attempts left
     Error --> New : Retry
     Skipped --> New : Retry
@@ -212,16 +211,16 @@ sequenceDiagram
     SW->>G: the Video's YouTube URL
     G-->>SW: Summary
     SW->>DB: save the Summary
-    DS->>DB: what hasn't each User received?
+    DS->>DB: which finished Videos hasn't each User received?
     DS->>TG: the User's Digest
     DS->>DB: record what was received
 ```
 
-Every run of these three parts writes a run record, which the Admin reads on the Statistics page.
+A finished Video is Done, Error or Skipped. Every run of these three parts writes a run record, which the Admin reads on the Statistics page.
 
 ## 8. Signing in and connecting Telegram
 
-Google proves who someone is. The Allowlist, plus the Admin's email from settings, decides whether they get in (ADR 0001).
+Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). The Website checks the Allowlist again on every request, so removing someone takes effect at once.
 
 ```mermaid
 sequenceDiagram
@@ -232,13 +231,14 @@ sequenceDiagram
 
     P->>G: sign in with Google
     G-->>W: who this is
-    W->>W: the Admin's email, from settings?
     W->>DB: on the Allowlist?
     alt allowed
-        W-->>P: signed session cookie
+        W-->>P: session
     else not allowed
-        W-->>P: "This app is private"
+        W-->>P: turned away
     end
+    P->>W: every later request
+    W->>DB: still on the Allowlist?
 ```
 
 A User connects Telegram once, so the Digest Sender knows their private chat with the bot.
@@ -297,13 +297,22 @@ sequenceDiagram
     end
 ```
 
+```mermaid
+flowchart LR
+    start(["Run Rollback"]) --> pick["Pick an earlier<br/>successful deploy"]
+    pick --> rev["New revision from its image,<br/>no traffic, database untouched"]
+    rev --> health{"Healthy?"}
+    health -- no --> same(["Production unchanged"])
+    health -- yes --> live(["Traffic moves,<br/>production tag moves"])
+```
+
 ## 10. Logs and alerts
 
-The repo is public, so workflow logs are public. The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run records, which only the Admin sees. A failed run messages the Admin on Telegram without needing the database.
+The repo is public, so workflow logs are public. The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run records, which only the Admin sees. A failed run messages the Admin on Telegram.
 
 ```mermaid
 flowchart LR
-    job["Scheduled run"] --> logger["Safe logger"] --> log["Public workflow log"]
+    job["Video Finder, Summary Writer<br/>or Digest Sender run"] --> logger["Safe logger"] --> log["Public workflow log"]
     job --> records[("Run records")] --> stats["Statistics page<br/>Admin only"]
     job -- "on failure" --> alert["Telegram alert<br/>to the Admin"]
 ```
@@ -316,6 +325,6 @@ Tests drive the app through two seams: a part's entry point (one run, or one in-
 flowchart LR
     test["Test"] --> entry["Entry point<br/>one run or one request"]
     entry --> code["Domain modules"]
-    code --> fakes["Fake adapters<br/>replay recorded responses"]
+    code --> fakes["Fake adapters"]
     code --> pg[("Its own copy of<br/>the migrated database")]
 ```
