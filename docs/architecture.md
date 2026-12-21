@@ -4,7 +4,7 @@ How YouTube Digest fits together, drawn for an engineer joining the project: whi
 
 The diagrams show the v1 design: structure and flow only. The details live in one place each, and this file links to them:
 
-- Numbers, schedules, settings, edge cases, pages and the data model: the spec, issue #3.
+- Numbers, schedules, settings, edge cases, pages and the data model: [the spec, issue #3](https://github.com/ftaras/youtube-digest/issues/3).
 - What has been built so far: the closed tickets in GitHub Issues.
 - Why it is built this way: [`docs/adr/`](adr/).
 - What the words mean: [`GLOSSARY.md`](../GLOSSARY.md).
@@ -67,7 +67,7 @@ flowchart TB
         deploy["Deploy workflow<br/>environment: production"]
         rollback["Rollback workflow, run by hand<br/>environment: production"]
         jobs["Video Finder, Summary Writer,<br/>Digest Sender workflows<br/>environment: jobs"]
-        keepalive["Keepalive workflow"]
+        keepalive["Keepalive workflow<br/>environment: jobs"]
         ghcr[("ghcr.io")]
     end
 
@@ -94,10 +94,11 @@ flowchart TB
     deploy -- "migrations" --> neon
     ar --> run
     ghcr -- "earlier image" --> rollback
+    rollback -- "signs in, no key" --> wif
     rollback -- "copy image if needed" --> ar
     rollback -- "new revision" --> run
     ghcr -- "production image" --> jobs
-    keepalive -- "re-enables schedules" --> jobs
+    keepalive -- "re-enables schedules,<br/>its own too" --> jobs
     keepalive -. "alert on failure" .-> tg
 
     run --> neon
@@ -125,7 +126,7 @@ flowchart LR
 
 ## 4. Inside the code
 
-Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and the clock. Settings is in diagram 3.
+Each part has an entry point that performs one run, or for the Website one request, and returns. Domain modules own the rules. Adapters wrap every outside service, and the clock. Settings is in [One image, one start command per part](#3-one-image-one-start-command-per-part).
 
 ```mermaid
 flowchart TB
@@ -165,11 +166,13 @@ flowchart TB
 
 ## 5. The domain
 
-The core words from [`GLOSSARY.md`](../GLOSSARY.md) and how they relate. The tables behind them are in the spec and the migrations.
+Some core words from [`GLOSSARY.md`](../GLOSSARY.md) and how they relate. The tables behind them are in [the spec](https://github.com/ftaras/youtube-digest/issues/3) and the migrations.
 
 ```mermaid
 flowchart LR
     allowlist["Allowlist"] -- "lets in" --> user["User"]
+    admin["Admin"] -- "is one" --> user
+    admin -- "manages" --> allowlist
     user -- "has" --> sub["Subscription<br/>with Note and Tags"]
     sub -- "to" --> channel["Channel"]
     channel -- "publishes" --> video["Video"]
@@ -181,7 +184,7 @@ flowchart LR
 
 ## 6. Video status is the queue
 
-There is no queue library. A Video's status is the queue (ADR 0002), and a Summary Writer claims a Video in one atomic statement, so two Summary Writers never take the same one. The spec's "Writing Summaries" and "Retry" sections say when each transition happens.
+There is no queue library. A Video's status is the queue (ADR 0002), and a Summary Writer claims a Video in one atomic statement, so two Summary Writers never take the same one. [The spec](https://github.com/ftaras/youtube-digest/issues/3)'s "Writing Summaries" and "Retry" sections say when each transition happens.
 
 ```mermaid
 stateDiagram-v2
@@ -211,6 +214,7 @@ sequenceDiagram
     participant DS as Digest Sender
     participant TG as Telegram
 
+    VF->>DB: which Channels to check?
     VF->>YT: what's new on each Channel?
     VF->>DB: record new Videos
     SW->>DB: claim a New Video
@@ -218,15 +222,17 @@ sequenceDiagram
     G-->>SW: Summary
     SW->>DB: save the Summary
     DS->>DB: which Done, Error or Skipped Videos hasn't each User received?
-    DS->>TG: the User's Digest
-    DS->>DB: record what was received
+    loop each message of the User's Digest
+        DS->>TG: send it
+        DS->>DB: record its Video as received
+    end
 ```
 
-Every run of these three parts writes a run record, which the Admin reads on the Statistics page.
+Every run of these three parts writes a run record, which the Statistics page shows.
 
 ## 8. Signing in and connecting Telegram
 
-Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). The Website checks the Allowlist again on every request, so removing someone takes effect on their next request.
+Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). It checks the Allowlist again on every request.
 
 ```mermaid
 sequenceDiagram
@@ -235,10 +241,16 @@ sequenceDiagram
     participant G as Google
     participant DB as Postgres
 
+    P->>W: sign in
+    W-->>P: go to Google
     P->>G: sign in with Google
-    G-->>W: who this is
-    W->>DB: the Admin, or on the Allowlist?
+    G-->>W: sign-in result
+    W->>G: who is this?
+    G-->>W: account and email
+    W->>W: the Admin? Always allowed
+    W->>DB: otherwise, on the Allowlist?
     alt allowed
+        W->>DB: find or create the User
         W-->>P: session
     else not allowed
         W-->>P: turned away
@@ -247,7 +259,7 @@ sequenceDiagram
     W->>DB: still on the Allowlist?
 ```
 
-A User connects Telegram once, so the Digest Sender knows their private chat with the bot.
+Connecting Telegram tells the Digest Sender which private chat with the bot is the User's.
 
 ```mermaid
 sequenceDiagram
@@ -256,10 +268,10 @@ sequenceDiagram
     participant DB as Postgres
     participant TG as Telegram
 
-    U->>W: Connect Telegram
+    U->>W: asks to connect Telegram
     W->>DB: one-time code
     W-->>U: open the bot with the code
-    U->>TG: Start
+    U->>TG: opens the bot
     TG->>W: webhook with the code
     W->>DB: save the User's chat
     W->>TG: confirm to the User
@@ -267,7 +279,7 @@ sequenceDiagram
 
 ## 9. From a PR to production
 
-[`AGENTS.md`](../AGENTS.md) has the workflow rules. The live version is the image tagged `production`, so it can be older than `main`, and `/health` shows its commit.
+[`AGENTS.md`](../AGENTS.md) has the workflow rules.
 
 ```mermaid
 flowchart LR
@@ -276,10 +288,7 @@ flowchart LR
     ci -- yes --> merge["Squash merge"]
     merge --> docs{"Docs only?"}
     docs -- yes --> same(["Production unchanged"])
-    docs -- no --> deploy["Deploy"]
-    deploy --> health{"New revision healthy?"}
-    health -- no --> same
-    health -- yes --> live(["Traffic moves,<br/>production tag moves"])
+    docs -- no --> deploy(["Deploy, drawn below"])
 ```
 
 A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
@@ -287,17 +296,19 @@ A deploy starts the new revision with no traffic, and moves traffic only after `
 ```mermaid
 sequenceDiagram
     participant D as Deploy workflow
-    participant R as Registries
+    participant GH as ghcr.io
+    participant AR as Artifact Registry
     participant DB as Postgres
     participant CR as Cloud Run
 
-    D->>R: push the image, tagged with the SHA
+    D->>GH: push the image, tagged with the SHA
+    D->>AR: push the same image
     D->>DB: apply migrations
     D->>CR: new revision, no traffic
     D->>CR: /health on the new revision
     alt healthy, right SHA
         D->>CR: move traffic
-        D->>R: move the production tag
+        D->>GH: move the production tag
     else not healthy
         D-->>D: stop, production unchanged
     end
@@ -314,24 +325,24 @@ flowchart LR
 
 ## 10. Logs and alerts
 
-Workflow logs are public (ADR 0002). The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run records, which only the Admin sees. A failed run messages the Admin on Telegram.
+Workflow logs are public (ADR 0002). The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run and Attempt records. A failed run messages the Admin on Telegram.
 
 ```mermaid
 flowchart LR
     job["Video Finder, Summary Writer<br/>or Digest Sender run"] --> logger["Safe logger"] --> log["Public workflow log"]
-    job --> records[("Run records")] --> stats["Statistics page<br/>Admin only"]
+    job --> records[("Run and Attempt records")] --> stats["Statistics page"]
     job -- "on failure" --> alert["Telegram alert<br/>to the Admin"]
     keepalive["Keepalive run"] -- "on failure" --> alert
 ```
 
 ## 11. Tests
 
-Tests drive the app through two seams: a part's entry point (one run, or one in-process request to the Website) and the adapters. Nothing inside the process is mocked. Tests use a real Postgres in Docker, and each test file gets its own copy of a migrated template database.
+Tests drive the app through two seams: a part's entry point (one run, or one in-process request to the Website) and the adapters. Nothing inside the process is mocked. Tests use a real Postgres.
 
 ```mermaid
 flowchart LR
     test["Test"] --> entry["Entry point<br/>one run or one request"]
     entry --> code["Domain modules"]
     code --> fakes["Fake adapters"]
-    code --> pg[("Its own copy of<br/>the migrated database")]
+    code --> pg[("Real Postgres")]
 ```
