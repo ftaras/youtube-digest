@@ -2,15 +2,15 @@
 
 Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) on 2026-12-21, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
 
-Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body). The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date in a comment.
+Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body); the Gemini files also hold `durationMs`, how long the call took. The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date and its quirks in a comment.
 
-Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEHOLDERS>`; Telegram users, chats and the bot have made-up IDs and names (`2000000001` / `test_user`, `1000000001` / `example_digest_bot`). Only public Channels unrelated to the family appear.
+Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEHOLDERS>`; Telegram users, chats and the bot have made-up IDs and names (`2000000001` / `test_user`, `1000000001` / `example_digest_bot`). Only public channels unrelated to the family appear.
 
 ## YouTube
 
 | File                                  | Shows                                                                                                                         |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `feed.xml`                            | A Channel's RSS feed: 15 entries, mixing Shorts (link `/shorts/ID`), normal uploads and finished streams (link `/watch?v=ID`) |
+| `feed.xml`                            | A channel's RSS feed: 15 entries, mixing Shorts (link `/shorts/ID`), normal uploads and finished streams (link `/watch?v=ID`) |
 | `videos-list-normal.json`             | `videos.list` for a normal upload                                                                                             |
 | `videos-list-upcoming.json`           | An upcoming stream: `liveBroadcastContent: "upcoming"`, duration `P0D`, only `scheduledStartTime`                             |
 | `videos-list-live.json`               | A stream in progress: `"live"`, duration `P0D`, no `actualEndTime`                                                            |
@@ -22,15 +22,15 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 
 ## Gemini
 
-`generateContent` with a YouTube URL, model and settings as in each file's request.
+`generateContent` with a YouTube URL. Only `generate-content-ok.json` carries the request the spike chose (model, settings, prompt and response schema; findings on #3). The error fixtures keep the earlier prompts they were recorded with; their responses don't depend on the prompt.
 
 | File                                        | Shows                                                                                             |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `generate-content-ok.json`                  | A Summary written, as JSON matching the response schema                                           |
 | `generate-content-429-per-minute.json`      | 429 `RESOURCE_EXHAUSTED` for the free tier's input tokens per minute, with `RetryInfo.retryDelay` |
 | `generate-content-503-unavailable.json`     | 503 `UNAVAILABLE`, "high demand"; common on the free tier                                         |
-| `generate-content-403-not-public.json`      | 403 `PERMISSION_DENIED` for a members-only Video; private and nonexistent Videos answer the same  |
-| `generate-content-400-too-many-tokens.json` | 400 `INVALID_ARGUMENT` when the Video's tokens exceed the model's 1,048,576-token input limit     |
+| `generate-content-403-not-public.json`      | 403 `PERMISSION_DENIED` for a members-only upload; nonexistent IDs answer the same                |
+| `generate-content-400-too-many-tokens.json` | 400 `INVALID_ARGUMENT` when the upload's tokens exceed the model's 1,048,576-token input limit    |
 
 ## Telegram
 
@@ -45,4 +45,4 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 
 ## Refreshing
 
-Record again rather than edit by hand: send the request in the file (with real keys from `.env.setup`), replace the response, set `recordedAt`, and scrub before committing. Some need setup: the upcoming and live items need a Channel that has one at that moment; `send-blocked` needs the bot blocked from a test account; the webhook updates are read with `getUpdates` while the webhook is deleted, after which the webhook must be set again with the same URL, `secret_token` and `allowed_updates: ["message"]`.
+Record again rather than edit by hand: send the request in the file (with real keys from `.env.setup`), replace the response, set `recordedAt`, and scrub before committing. Some need setup: the upcoming and live items need a channel that has one at that moment; `send-blocked` needs the bot blocked from a test account; the webhook updates are read with `getUpdates` while the webhook is deleted, after which the webhook must be set again with the same URL, `secret_token` and `allowed_updates: ["message"]`.

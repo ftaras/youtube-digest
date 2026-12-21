@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-12-21",
-  "note": "A members-only Video. Private, deleted and nonexistent Videos get the same 403 PERMISSION_DENIED, within a second.",
+  "note": "A members-only upload. Nonexistent IDs get the same 403 PERMISSION_DENIED, within a second.",
   "request": {
     "method": "POST",
     "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -49,9 +49,9 @@
         },
         "mediaResolution": "MEDIA_RESOLUTION_LOW"
       }
-    },
-    "durationMs": 506
+    }
   },
+  "durationMs": 506,
   "response": {
     "status": 403,
     "headers": {

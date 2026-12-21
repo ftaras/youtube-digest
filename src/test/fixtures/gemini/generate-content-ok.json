@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-12-21",
-  "note": "A Summary written by gemini-3.5-flash-lite for a 1h33m Ukrainian Video, with prompt v3: JSON text in candidates[0].content.parts[0].text matching the response schema; usageMetadata has the token counts.",
+  "note": "A Summary written for a 1h33m Ukrainian upload with the model, request settings and prompt the spike chose (findings on #3): JSON text in candidates[0].content.parts[0].text matching the response schema; usageMetadata has the token counts.",
   "request": {
     "method": "POST",
     "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -65,9 +65,9 @@
         },
         "mediaResolution": "MEDIA_RESOLUTION_LOW"
       }
-    },
-    "durationMs": 25784
+    }
   },
+  "durationMs": 25784,
   "response": {
     "status": 200,
     "headers": {

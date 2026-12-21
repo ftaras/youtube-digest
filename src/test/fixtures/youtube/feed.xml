@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Recorded 2026-12-21 from https://www.youtube.com/feeds/videos.xml?channel_id=UC7qnYpVcuFbURi3E2E6_f6Q (Radio Svoboda). 15 entries; Shorts link to /shorts/ID, other uploads to /watch?v=ID. -->
+<!-- Recorded 2026-12-21 from https://www.youtube.com/feeds/videos.xml?channel_id=UC7qnYpVcuFbURi3E2E6_f6Q (Radio Svoboda). 15 entries; Shorts link to /shorts/ID, other uploads to /watch?v=ID. The feed-level yt:channelId lacks the UC prefix (as YouTube sends it); each entry's yt:channelId is the full ID. The channel's contact email in two descriptions is replaced with EMAIL_REMOVED. -->
 <feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/" xmlns="http://www.w3.org/2005/Atom">
  <link rel="self" href="http://www.youtube.com/feeds/videos.xml?channel_id=UC7qnYpVcuFbURi3E2E6_f6Q"/>
  <id>yt:channel:7qnYpVcuFbURi3E2E6_f6Q</id>
@@ -247,7 +247,7 @@ Twitter: https://twitter.com/donbassrealii
 Telegram: https://t.me/donbassrealii 
 Instagram: https://www.instagram.com/donbassrealii/ 
 
-На почту: Donbas_Radio@rferl.org 
+На почту: EMAIL_REMOVED 
 WhatsApp, Imo: +380635710657
 
 Если вы пишете нам из оккупации, обязательно удаляйте переписки с вашего гаджета. Мы также рекомендуем не использовать для общения со свободной территорией Украины телефоны, на которых установлен мессенджер MAX. С другими рекомендациями по кибербезопасности можете ознакомиться тут: https://www.radiosvoboda.org/a/bez-telegram-yak-trymaty-zviazok-v-okupatcii/33700332.html 
@@ -547,7 +547,7 @@ Twitter: https://twitter.com/donbassrealii
 Telegram: https://t.me/donbassrealii 
 Instagram: https://www.instagram.com/donbassrealii/ 
 
-На почту: Donbas_Radio@rferl.org 
+На почту: EMAIL_REMOVED 
 WhatsApp, Imo: +380635710657
 
 Если вы пишете нам из оккупации, обязательно удаляйте переписки с вашего гаджета. Мы также рекомендуем не использовать для общения со свободной территорией Украины телефоны, на которых установлен мессенджер MAX. С другими рекомендациями по кибербезопасности можете ознакомиться тут: https://www.radiosvoboda.org/a/bez-telegram-yak-trymaty-zviazok-v-okupatcii/33700332.html 

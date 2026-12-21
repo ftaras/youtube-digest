@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-12-21",
-  "note": "The free tier's input-tokens-per-minute limit (250,000 for gemini-3.5-flash-lite): quotaId ends in PerMinute-FreeTier and RetryInfo.retryDelay says when to try again. A single larger request is let through; the next one within the minute gets this. The per-day limit was never hit in the spike, so there is no per-day fixture.",
+  "note": "The free tier's input-tokens-per-minute limit: quotaId ends in PerMinute-FreeTier and RetryInfo.retryDelay says when to try again. The spike never hit a per-day limit, so there is no per-day fixture.",
   "request": {
     "method": "POST",
     "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -52,9 +52,9 @@
         },
         "mediaResolution": "MEDIA_RESOLUTION_LOW"
       }
-    },
-    "durationMs": 258
+    }
   },
+  "durationMs": 258,
   "response": {
     "status": 429,
     "headers": {
