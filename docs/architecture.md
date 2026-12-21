@@ -232,7 +232,7 @@ Every run of these three parts writes a run record, which the Statistics page sh
 
 ## 8. Signing in and connecting Telegram
 
-Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). It checks the Allowlist again on every request.
+Google proves who someone is, and the Allowlist decides whether they get in (ADR 0001). The Website checks the Allowlist again on every request.
 
 ```mermaid
 sequenceDiagram
@@ -325,12 +325,12 @@ flowchart LR
 
 ## 10. Logs and alerts
 
-Workflow logs are public (ADR 0002). The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run and Attempt records. A failed run messages the Admin on Telegram.
+Workflow logs are public (ADR 0002). The scheduled parts write to them only through the safe logger, which never prints who subscribes to what. Full error details go to the run and Attempt records, which only the Admin sees. A failed run messages the Admin on Telegram.
 
 ```mermaid
 flowchart LR
     job["Video Finder, Summary Writer<br/>or Digest Sender run"] --> logger["Safe logger"] --> log["Public workflow log"]
-    job --> records[("Run and Attempt records")] --> stats["Statistics page"]
+    job --> records[("Run and Attempt records")] --> stats["Statistics page<br/>the Admin only"]
     job -- "on failure" --> alert["Telegram alert<br/>to the Admin"]
     keepalive["Keepalive run"] -- "on failure" --> alert
 ```
