@@ -1,0 +1,68 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A members-only Video. Private, deleted and nonexistent Videos get the same 403 PERMISSION_DENIED, within a second.",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "headers": {
+      "x-goog-api-key": "<GEMINI_API_KEY>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "fileData": {
+                "fileUri": "https://www.youtube.com/watch?v=ejAaJUvg5fs"
+              }
+            },
+            {
+              "text": "You write a short, honest overview of one YouTube video for people deciding whether to watch it in full.\n\nWatch and listen to the whole video, then write:\n- \"summary\": 5 to 10 sentences on what the video actually covers: the topic, who speaks, the main arguments, findings or events, and how it ends. Describe; don't promote or judge. Don't invent anything that isn't in the video.\n- \"keyPoints\": 3 to 5 short key points, the most useful takeaways, each one sentence.\n- \"language\": the language you wrote in.\n\nLanguage: if the video is spoken mostly in Ukrainian, write in Ukrainian (\"uk\"). Otherwise write in English (\"en\"), whatever language is spoken. If several languages are spoken, go by the one spoken most."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "responseMimeType": "application/json",
+        "responseSchema": {
+          "type": "OBJECT",
+          "properties": {
+            "language": {
+              "type": "STRING",
+              "enum": ["uk", "en"]
+            },
+            "summary": {
+              "type": "STRING"
+            },
+            "keyPoints": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 3,
+              "maxItems": 5
+            }
+          },
+          "required": ["language", "summary", "keyPoints"],
+          "propertyOrdering": ["language", "summary", "keyPoints"]
+        },
+        "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      }
+    },
+    "durationMs": 506
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "error": {
+        "code": 403,
+        "message": "The caller does not have permission",
+        "status": "PERMISSION_DENIED"
+      }
+    }
+  }
+}

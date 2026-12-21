@@ -1,0 +1,120 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A normal public upload.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=Kh6PwabbKoI&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "Y28CYIzP6_IdNAyyteoo82e71Dg",
+      "items": [
+        {
+          "kind": "youtube#video",
+          "etag": "MSR-4TXxRE1GM5ffMGQsL0GN74s",
+          "id": "Kh6PwabbKoI",
+          "snippet": {
+            "publishedAt": "2026-12-20T16:00:01Z",
+            "channelId": "UC7qnYpVcuFbURi3E2E6_f6Q",
+            "title": "«Піхотинець РФ живе хвилин 30»: що відбувається з російськими солдатами у штурмах | Донбас Реалії",
+            "description": "104 дні безперервних штурмів та 17 особисто ліквідованих російських піхотинців у стрілецьких боях – історія командира взводу 82-ї ОДШБр із позивним «Донбас». До повномасштабного вторгнення він збирав меблі, а тепер проводить зачистку укріплень противника. В інтерв'ю боєць розповідає про те, що відбувається на нулі. Як проходила операція «Кит»? Чому середній час життя піхоти РФ в бою лише 30 хвилин? Як виживати на позиції під постійними нальотами FPV-дронів? \n\nАВТОР: Єгор Логінов \nКАМЕРА: Євген Головін \nМОНТАЖ: Олександр Руденський, Євген Вахнюк  \nРЕДАКТОРКА: Олена Механік \n\n00:00 Україна. Росія. Фронт \n01:19 Операція «Кит». 104 дні у штурмах. Знищення піхоти РФ \n02:34 30 км пішки під обстрілами: просування від Вишневого до Рибного \n03:44 Четверо десантників 82 бригади проти 10 солдатів РФ на квадроциклах \n04:30 Як вижити на позиції. Зачистка бліндажу противника \n06:29 Правила виживання на нулі. Робота розвідки  \n08:33 Нічні «посилки» від «Баби Яги» \n09:10 Психологія бою: чому не кожен може ліквідувати противника \n11:15 Громадянське життя: від монтажника меблів до штурмовика \n13:15 Евакуація та вихід з позиції \n14:13 Що кожен українець може зробити для фронту? \n\nДивіться випуски «Донбас Реалії»: 👉 http://bit.ly/donbassrealii \n\nПідписатись на YouTube канали Радіо Свобода\nРадіо Свобода Україна: http://bit.ly/radiosvoboda-ukraine \nПрограми та трансляції: http://bit.ly/radiosvoboda-youtube \n\nМи у соцмережах\nhttps://www.facebook.com/radiosvoboda.org \nhttps://twitter.com/radiosvoboda \nhttps://instagram.com/radio.svoboda \nhttps://telegram.me/svoboda_radio \n\nApp Store http://bit.ly/RadioSvoboda-AppleStore \nGoogle Play http://bit.ly/Radiosvoboda-GooglePlay \n\n#Україна #Росія #війна #донбасреалії #донбас #радіосвобода",
+            "thumbnails": {
+              "default": {
+                "url": "https://i.ytimg.com/vi/Kh6PwabbKoI/default.jpg",
+                "width": 120,
+                "height": 90
+              },
+              "medium": {
+                "url": "https://i.ytimg.com/vi/Kh6PwabbKoI/mqdefault.jpg",
+                "width": 320,
+                "height": 180
+              },
+              "high": {
+                "url": "https://i.ytimg.com/vi/Kh6PwabbKoI/hqdefault.jpg",
+                "width": 480,
+                "height": 360
+              },
+              "standard": {
+                "url": "https://i.ytimg.com/vi/Kh6PwabbKoI/sddefault.jpg",
+                "width": 640,
+                "height": 480
+              },
+              "maxres": {
+                "url": "https://i.ytimg.com/vi/Kh6PwabbKoI/maxresdefault.jpg",
+                "width": 1280,
+                "height": 720
+              }
+            },
+            "channelTitle": "Радіо Свобода",
+            "tags": [
+              "донбасс",
+              "донбасс реалии",
+              "война на донбассе",
+              "Россия",
+              "Украина",
+              "война",
+              "украинская армия",
+              "российская армия",
+              "российские военные",
+              "ВСУ",
+              "фронт",
+              "потери России",
+              "СВО",
+              "операція кит",
+              "штурмовик про операцію кит",
+              "деталі операції кит",
+              "історія військового",
+              "знищення піхоти рф",
+              "українські штурмовики",
+              "операция кит",
+              "штурмовик об операции кит",
+              "детали операции кит",
+              "история военного",
+              "уничтожение пехоты рф",
+              "донбас",
+              "донбас реалії",
+              "радіо свобода",
+              "радио свобода",
+              "радио свобода донбасс",
+              "радіо свобода донбас"
+            ],
+            "categoryId": "25",
+            "liveBroadcastContent": "none",
+            "defaultLanguage": "uk",
+            "localized": {
+              "title": "«Піхотинець РФ живе хвилин 30»: що відбувається з російськими солдатами у штурмах | Донбас Реалії",
+              "description": "104 дні безперервних штурмів та 17 особисто ліквідованих російських піхотинців у стрілецьких боях – історія командира взводу 82-ї ОДШБр із позивним «Донбас». До повномасштабного вторгнення він збирав меблі, а тепер проводить зачистку укріплень противника. В інтерв'ю боєць розповідає про те, що відбувається на нулі. Як проходила операція «Кит»? Чому середній час життя піхоти РФ в бою лише 30 хвилин? Як виживати на позиції під постійними нальотами FPV-дронів? \n\nАВТОР: Єгор Логінов \nКАМЕРА: Євген Головін \nМОНТАЖ: Олександр Руденський, Євген Вахнюк  \nРЕДАКТОРКА: Олена Механік \n\n00:00 Україна. Росія. Фронт \n01:19 Операція «Кит». 104 дні у штурмах. Знищення піхоти РФ \n02:34 30 км пішки під обстрілами: просування від Вишневого до Рибного \n03:44 Четверо десантників 82 бригади проти 10 солдатів РФ на квадроциклах \n04:30 Як вижити на позиції. Зачистка бліндажу противника \n06:29 Правила виживання на нулі. Робота розвідки  \n08:33 Нічні «посилки» від «Баби Яги» \n09:10 Психологія бою: чому не кожен може ліквідувати противника \n11:15 Громадянське життя: від монтажника меблів до штурмовика \n13:15 Евакуація та вихід з позиції \n14:13 Що кожен українець може зробити для фронту? \n\nДивіться випуски «Донбас Реалії»: 👉 http://bit.ly/donbassrealii \n\nПідписатись на YouTube канали Радіо Свобода\nРадіо Свобода Україна: http://bit.ly/radiosvoboda-ukraine \nПрограми та трансляції: http://bit.ly/radiosvoboda-youtube \n\nМи у соцмережах\nhttps://www.facebook.com/radiosvoboda.org \nhttps://twitter.com/radiosvoboda \nhttps://instagram.com/radio.svoboda \nhttps://telegram.me/svoboda_radio \n\nApp Store http://bit.ly/RadioSvoboda-AppleStore \nGoogle Play http://bit.ly/Radiosvoboda-GooglePlay \n\n#Україна #Росія #війна #донбасреалії #донбас #радіосвобода"
+            },
+            "defaultAudioLanguage": "uk"
+          },
+          "contentDetails": {
+            "duration": "PT15M29S",
+            "dimension": "2d",
+            "definition": "hd",
+            "caption": "false",
+            "licensedContent": false,
+            "contentRating": {},
+            "projection": "rectangular"
+          },
+          "status": {
+            "uploadStatus": "processed",
+            "privacyStatus": "public",
+            "license": "youtube",
+            "embeddable": true,
+            "publicStatsViewable": true,
+            "madeForKids": false
+          }
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultsPerPage": 1
+      }
+    }
+  }
+}

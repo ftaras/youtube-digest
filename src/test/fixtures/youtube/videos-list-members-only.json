@@ -1,0 +1,100 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A members-only upload. It looks exactly like a public one (privacyStatus \"public\"); only the channel's UUMO playlist tells them apart. Gemini answers 403 for it.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=ejAaJUvg5fs&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "INvJxgDhzlfRwqmr4qj0b1ZCyPU",
+      "items": [
+        {
+          "kind": "youtube#video",
+          "etag": "51m3lMje0Fs-utkoAY-0jpeoFZg",
+          "id": "ejAaJUvg5fs",
+          "snippet": {
+            "publishedAt": "2023-02-15T18:06:51Z",
+            "channelId": "UCMEiyV8N2J93GdPNltPYM6w",
+            "title": "🎥 ЕСПРЕСО BACKSTAGE #5 | Ірина Коваль",
+            "description": "Дякуємо спонсорам за підтримку телеканалу Еспресо! \n\n#Коваль #Новини #ЗСУ #бекстейдж #Еспресо\n\nНаш сайт - https://espreso.tv/\nFacebook - https://www.facebook.com/espreso.tv\nTwitter - https://twitter.com/EspresoTV\nTelegram - https://t.me/espresotb\n🇺🇦Підтримати Еспресо можна тут🇺🇦\nPatreon: https://www.patreon.com/espreso\nСтати спонсором каналу:\nhttps://www.youtube.com/channel/UCMEiyV8N2J93GdPNltPYM6w/join\n♥️ Дякуємо кожному за підтримку української журналістики ♥️",
+            "thumbnails": {
+              "default": {
+                "url": "https://i.ytimg.com/vi/ejAaJUvg5fs/default.jpg",
+                "width": 120,
+                "height": 90
+              },
+              "medium": {
+                "url": "https://i.ytimg.com/vi/ejAaJUvg5fs/mqdefault.jpg",
+                "width": 320,
+                "height": 180
+              },
+              "high": {
+                "url": "https://i.ytimg.com/vi/ejAaJUvg5fs/hqdefault.jpg",
+                "width": 480,
+                "height": 360
+              },
+              "standard": {
+                "url": "https://i.ytimg.com/vi/ejAaJUvg5fs/sddefault.jpg",
+                "width": 640,
+                "height": 480
+              },
+              "maxres": {
+                "url": "https://i.ytimg.com/vi/ejAaJUvg5fs/maxresdefault.jpg",
+                "width": 1280,
+                "height": 720
+              }
+            },
+            "channelTitle": "Espreso.TV",
+            "tags": [
+              "Україна",
+              "Ukraine",
+              "новини",
+              "News",
+              "Еспресо ТВ",
+              "Еспресо.TV",
+              "Espreso.TV",
+              "эспресо тв",
+              "эспрессо тв",
+              "Телеканал Еспресо"
+            ],
+            "categoryId": "25",
+            "liveBroadcastContent": "none",
+            "defaultLanguage": "uk",
+            "localized": {
+              "title": "🎥 ЕСПРЕСО BACKSTAGE #5 | Ірина Коваль",
+              "description": "Дякуємо спонсорам за підтримку телеканалу Еспресо! \n\n#Коваль #Новини #ЗСУ #бекстейдж #Еспресо\n\nНаш сайт - https://espreso.tv/\nFacebook - https://www.facebook.com/espreso.tv\nTwitter - https://twitter.com/EspresoTV\nTelegram - https://t.me/espresotb\n🇺🇦Підтримати Еспресо можна тут🇺🇦\nPatreon: https://www.patreon.com/espreso\nСтати спонсором каналу:\nhttps://www.youtube.com/channel/UCMEiyV8N2J93GdPNltPYM6w/join\n♥️ Дякуємо кожному за підтримку української журналістики ♥️"
+            },
+            "defaultAudioLanguage": "uk"
+          },
+          "contentDetails": {
+            "duration": "PT1M53S",
+            "dimension": "2d",
+            "definition": "hd",
+            "caption": "false",
+            "licensedContent": false,
+            "contentRating": {},
+            "projection": "rectangular"
+          },
+          "status": {
+            "uploadStatus": "processed",
+            "privacyStatus": "public",
+            "license": "youtube",
+            "embeddable": true,
+            "publicStatsViewable": true,
+            "madeForKids": false
+          }
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultsPerPage": 1
+      }
+    }
+  }
+}

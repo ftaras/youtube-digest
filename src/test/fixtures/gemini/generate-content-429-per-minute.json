@@ -1,0 +1,101 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "The free tier's input-tokens-per-minute limit (250,000 for gemini-3.5-flash-lite): quotaId ends in PerMinute-FreeTier and RetryInfo.retryDelay says when to try again. A single larger request is let through; the next one within the minute gets this. The per-day limit was never hit in the spike, so there is no per-day fixture.",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "headers": {
+      "x-goog-api-key": "<GEMINI_API_KEY>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "fileData": {
+                "fileUri": "https://www.youtube.com/watch?v=FYbrGTg8DgE"
+              },
+              "videoMetadata": {
+                "fps": 0.5
+              }
+            },
+            {
+              "text": "You write a short, honest overview of one YouTube video for people deciding whether to watch it in full.\n\nWatch and listen to the whole video, then write:\n- \"summary\": 5 to 10 sentences on what the video actually covers: the topic, who speaks, the main arguments, findings or events, and how it ends. Describe; don't promote or judge. Don't invent anything that isn't in the video.\n- \"keyPoints\": 3 to 5 short key points, the most useful takeaways, each one sentence.\n- \"language\": the language you wrote in.\n\nLanguage: if the video is spoken mostly in Ukrainian, write in Ukrainian (\"uk\"). Otherwise write in English (\"en\"), whatever language is spoken. If several languages are spoken, go by the one spoken most."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "responseMimeType": "application/json",
+        "responseSchema": {
+          "type": "OBJECT",
+          "properties": {
+            "language": {
+              "type": "STRING",
+              "enum": ["uk", "en"]
+            },
+            "summary": {
+              "type": "STRING"
+            },
+            "keyPoints": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 3,
+              "maxItems": 5
+            }
+          },
+          "required": ["language", "summary", "keyPoints"],
+          "propertyOrdering": ["language", "summary", "keyPoints"]
+        },
+        "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      }
+    },
+    "durationMs": 258
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "error": {
+        "code": 429,
+        "message": "You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://aistudio.google.com/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_input_token_count, limit: 250000, model: gemini-3.5-flash-lite, description: Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 41.780637382s.",
+        "status": "RESOURCE_EXHAUSTED",
+        "details": [
+          {
+            "@type": "type.googleapis.com/google.rpc.Help",
+            "links": [
+              {
+                "description": "Learn more about Gemini API quotas",
+                "url": "https://aistudio.google.com/docs/rate-limits"
+              }
+            ]
+          },
+          {
+            "@type": "type.googleapis.com/google.rpc.QuotaFailure",
+            "violations": [
+              {
+                "description": "Generate content input tokens per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.",
+                "quotaMetric": "generativelanguage.googleapis.com/generate_content_free_tier_input_token_count",
+                "quotaId": "GenerateContentInputTokensPerModelPerMinute-FreeTier",
+                "quotaDimensions": {
+                  "model": "gemini-3.5-flash-lite",
+                  "location": "global"
+                },
+                "quotaValue": "250000"
+              }
+            ]
+          },
+          {
+            "@type": "type.googleapis.com/google.rpc.RetryInfo",
+            "retryDelay": "41s"
+          }
+        ]
+      }
+    }
+  }
+}

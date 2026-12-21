@@ -1,0 +1,79 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A 5h32m Video at 0.5 fps and low resolution: 1,387,725 tokens, over the 1,048,576-token input limit.",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "headers": {
+      "x-goog-api-key": "<GEMINI_API_KEY>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "fileData": {
+                "fileUri": "https://www.youtube.com/watch?v=EpnfHRiZRMI"
+              },
+              "videoMetadata": {
+                "fps": 0.5
+              }
+            },
+            {
+              "text": "You write a short, honest overview of one YouTube video for people deciding whether to watch it in full.\n\nWatch and listen to the whole video. Then fill in, in this order:\n1. \"spokenLanguage\": the language spoken for most of the video, as an ISO 639-1 code (for example \"uk\", \"ru\", \"en\", \"de\"). Judge by what you hear, not by the title or description.\n2. \"language\": \"uk\" if spokenLanguage is \"uk\"; \"en\" for every other spoken language, including Russian.\n3. \"summary\": 5 to 10 sentences, written in that language, on what the video actually covers: the topic, who speaks, the main arguments, findings or events, and how it ends. Describe; don't promote or judge. Use only what is said or shown in the video; if a number or name is unclear, leave it out rather than guess.\n4. \"keyPoints\": 3 to 5 key points in the same language, the most useful takeaways, one sentence each, consistent with the summary."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "responseMimeType": "application/json",
+        "responseSchema": {
+          "type": "OBJECT",
+          "properties": {
+            "spokenLanguage": {
+              "type": "STRING"
+            },
+            "language": {
+              "type": "STRING",
+              "enum": ["uk", "en"]
+            },
+            "summary": {
+              "type": "STRING"
+            },
+            "keyPoints": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 3,
+              "maxItems": 5
+            }
+          },
+          "required": ["spokenLanguage", "language", "summary", "keyPoints"],
+          "propertyOrdering": [
+            "spokenLanguage",
+            "language",
+            "summary",
+            "keyPoints"
+          ]
+        },
+        "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      }
+    },
+    "durationMs": 64993
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "error": {
+        "code": 400,
+        "message": "The input token count exceeds the maximum number of tokens allowed (1048576); input token count: 1387725.",
+        "status": "INVALID_ARGUMENT"
+      }
+    }
+  }
+}

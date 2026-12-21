@@ -1,0 +1,112 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A Summary written by gemini-3.5-flash-lite for a 1h33m Ukrainian Video, with prompt v3: JSON text in candidates[0].content.parts[0].text matching the response schema; usageMetadata has the token counts.",
+  "request": {
+    "method": "POST",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+    "headers": {
+      "x-goog-api-key": "<GEMINI_API_KEY>"
+    },
+    "body": {
+      "contents": [
+        {
+          "role": "user",
+          "parts": [
+            {
+              "fileData": {
+                "fileUri": "https://www.youtube.com/watch?v=BUDbgJyRd7U"
+              },
+              "videoMetadata": {
+                "fps": 0.5
+              }
+            },
+            {
+              "text": "You write a short, honest overview of one YouTube video for people deciding whether to watch it in full.\n\nWatch and listen to the whole video. Then fill in, in this order:\n1. \"spokenLanguage\": the language spoken for most of the video, as an ISO 639-1 code (for example \"uk\", \"ru\", \"en\", \"de\"). Judge by what you hear, not by the title or description.\n2. \"language\": \"uk\" if spokenLanguage is \"uk\"; \"en\" for every other spoken language, including Russian.\n3. \"summary\": 5 to 10 sentences, one per array item, written in that language, on what the video actually covers: the topic, who speaks, the main arguments, findings or events, and how it ends. Describe; don't promote or judge. Use only what is said or shown in the video; if a number or name is unclear, leave it out rather than guess.\n4. \"keyPoints\": 3 to 5 key points in the same language, the most useful takeaways, one sentence each, consistent with the summary."
+            }
+          ]
+        }
+      ],
+      "generationConfig": {
+        "responseMimeType": "application/json",
+        "responseSchema": {
+          "type": "OBJECT",
+          "properties": {
+            "spokenLanguage": {
+              "type": "STRING"
+            },
+            "language": {
+              "type": "STRING",
+              "enum": ["uk", "en"]
+            },
+            "summary": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 5,
+              "maxItems": 10
+            },
+            "keyPoints": {
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 3,
+              "maxItems": 5
+            }
+          },
+          "required": ["spokenLanguage", "language", "summary", "keyPoints"],
+          "propertyOrdering": [
+            "spokenLanguage",
+            "language",
+            "summary",
+            "keyPoints"
+          ]
+        },
+        "mediaResolution": "MEDIA_RESOLUTION_LOW"
+      }
+    },
+    "durationMs": 25784
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "candidates": [
+        {
+          "content": {
+            "parts": [
+              {
+                "text": "{\n  \"spokenLanguage\": \"uk\",\n  \"language\": \"uk\",\n  \"summary\": [\n    \"Відео складається з новинного випуску на Першому каналі Суспільного мовлення, де ведучі обговорюють актуальні події в Україні та світі.\",\n    \"Основними темами є другий етап обміну військовополоненими між Україною та Росією, ситуація на фронті, зокрема на Краматорському напрямку, та засідання антибалістичної коаліції у Франції.\",\n    \"Кореспонденти та експерти детально аналізують хід обміну полоненими, емоції звільнених українців та їхнє повернення додому.\",\n    \"Ведучі також коментують висловлювання американських та російських політиків щодо війни в Україні та можливих шляхів її завершення.\",\n    \"У випуску піднімаються питання допомоги Україні з боку західних партнерів, відновлення інфраструктури та міжнародної підтримки.\",\n    \"Завершується випуск новинами спорту та анонсами майбутніх ефірів і проєктів на Суспільному.\"\n  ],\n  \"keyPoints\": [\n    \"Відбувся другий етап масштабного обміну полоненими, в результаті якого в Україну повернулися сотні військових і цивільних.\",\n    \"Ситуація на Краматорському напрямку залишається складною через погодні умови та активні дії супротивника.\",\n    \"У Парижі пройшло засідання антибалістичної коаліції за участі лідерів України та Франції для розвитку програми Фрейя.\",\n    \"Експерти та політики обговорюють можливі сценарії завершення війни та позиції міжнародних партнерів України.\"\n  ]\n}",
+                "thoughtSignature": "EqMBCqABAVjVB3uiRA58sEbD7vNKFpPoYERdqD6tt0iQGRV6KohVUkbHHKIIL/rFhbV/L/+RTHdGJm+Dkbsuj9KSxXPEZVcw4rLTuRgSXtEWAR4tox9kZqdazTDXMunfmFXoFSflg1Jc2IEA7fy4oaTsKFe0FzYtz7h0+pTvnW+VZBNQ+sg4Gwz/lUVZPMPZsW9bhwTzYpI12/9CocBLqDgaFR5UrA=="
+              }
+            ],
+            "role": "model"
+          },
+          "finishReason": "STOP",
+          "index": 0
+        }
+      ],
+      "usageMetadata": {
+        "promptTokenCount": 322466,
+        "candidatesTokenCount": 420,
+        "totalTokenCount": 322886,
+        "promptTokensDetails": [
+          {
+            "modality": "VIDEO",
+            "tokenCount": 322227
+          },
+          {
+            "modality": "TEXT",
+            "tokenCount": 239
+          }
+        ],
+        "serviceTier": "standard"
+      },
+      "modelVersion": "gemini-3.5-flash-lite",
+      "responseId": "4okpa635JebkxN8P6r2JuAY"
+    }
+  }
+}

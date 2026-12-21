@@ -1,0 +1,119 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A live stream in progress: liveBroadcastContent is \"live\", duration P0D, actualStartTime but no actualEndTime.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=YeCTLH1Geiw&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "qas5TYrfOJe0YTcIfXcMvJhwyf0",
+      "items": [
+        {
+          "kind": "youtube#video",
+          "etag": "FmN_zImI_lTTjQQZUQ7bZCHyTng",
+          "id": "YeCTLH1Geiw",
+          "snippet": {
+            "publishedAt": "2026-12-21T09:58:21Z",
+            "channelId": "UCMEiyV8N2J93GdPNltPYM6w",
+            "title": "ВІДКЛЮЧЕННЯ СВІТЛА ПОСИЛЮЮТЬ! З понеділка в Україні діятимуть цілодобові обмеження",
+            "description": "З 21 грудня в Україні діятимуть цілодобові обмеження електроспоживання — обсяг відключень збільшиться. Новий робочий тиждень починається із жорсткіших графіків, тож світла в оселях буде менше.\nУ цьому випуску розбираємо, чого чекати від обмежень упродовж доби, як підготуватися до довших відключень та чому варто стежити за оперативними оновленнями від місцевих обленерго. \n\n#ВідключенняСвітла #ГрафікиВідключень #Енергетика #Електроенергія #новини #Еспресо\n\nСтати спонсором каналу:\nhttps://www.youtube.com/channel/UCMEiyV8N2J93GdPNltPYM6w/join\nНаш сайт - https://espreso.tv/\nFacebook - https://www.facebook.com/espreso.tv\nTwitter - https://twitter.com/EspresoTV\nTelegram - https://t.me/espresotb\n🇺🇦 Підтримати Еспресо можна тут 🇺🇦\nPatreon: https://www.patreon.com/espreso\n\n♥️ Дякуємо кожному за підтримку української журналістики ♥️\n\nY2TR",
+            "thumbnails": {
+              "default": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/default.jpg?v=6b28f87b",
+                "width": 120,
+                "height": 90
+              },
+              "medium": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/mqdefault.jpg?v=6b28f87b",
+                "width": 320,
+                "height": 180
+              },
+              "high": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/hqdefault.jpg?v=6b28f87b",
+                "width": 480,
+                "height": 360
+              },
+              "standard": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/sddefault.jpg?v=6b28f87b",
+                "width": 640,
+                "height": 480
+              },
+              "maxres": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/maxresdefault.jpg?v=6b28f87b",
+                "width": 1280,
+                "height": 720
+              },
+              "fhd": {
+                "url": "https://i.ytimg.com/vi/YeCTLH1Geiw/fhddefault.jpg?v=6b28f87b",
+                "width": 1920,
+                "height": 1080
+              }
+            },
+            "channelTitle": "Espreso.TV",
+            "tags": [
+              "новини",
+              "еспресо",
+              "еспресо онлайн",
+              "наживо",
+              "еспресо новини",
+              "новини україни",
+              "трансляція",
+              "прямий етер",
+              "відключення світла 21 грудня 2026",
+              "цілодобові обмеження електроспоживання Україна",
+              "графіки відключень світла понеділок 21 грудня",
+              "обсяг відключень збільшиться РБК-Україна",
+              "світло в Україні 21 грудня",
+              "енергосистема України відключення",
+              "обмеження електроенергії грудень 2026",
+              "новини України 21 грудня 2026",
+              "графіки обленерго сьогодні",
+              "вимкнення світла по всій Україні"
+            ],
+            "categoryId": "25",
+            "liveBroadcastContent": "live",
+            "defaultLanguage": "uk",
+            "localized": {
+              "title": "ВІДКЛЮЧЕННЯ СВІТЛА ПОСИЛЮЮТЬ! З понеділка в Україні діятимуть цілодобові обмеження",
+              "description": "З 21 грудня в Україні діятимуть цілодобові обмеження електроспоживання — обсяг відключень збільшиться. Новий робочий тиждень починається із жорсткіших графіків, тож світла в оселях буде менше.\nУ цьому випуску розбираємо, чого чекати від обмежень упродовж доби, як підготуватися до довших відключень та чому варто стежити за оперативними оновленнями від місцевих обленерго. \n\n#ВідключенняСвітла #ГрафікиВідключень #Енергетика #Електроенергія #новини #Еспресо\n\nСтати спонсором каналу:\nhttps://www.youtube.com/channel/UCMEiyV8N2J93GdPNltPYM6w/join\nНаш сайт - https://espreso.tv/\nFacebook - https://www.facebook.com/espreso.tv\nTwitter - https://twitter.com/EspresoTV\nTelegram - https://t.me/espresotb\n🇺🇦 Підтримати Еспресо можна тут 🇺🇦\nPatreon: https://www.patreon.com/espreso\n\n♥️ Дякуємо кожному за підтримку української журналістики ♥️\n\nY2TR"
+            },
+            "defaultAudioLanguage": "uk"
+          },
+          "contentDetails": {
+            "duration": "P0D",
+            "dimension": "2d",
+            "definition": "sd",
+            "caption": "false",
+            "licensedContent": true,
+            "contentRating": {},
+            "projection": "rectangular"
+          },
+          "status": {
+            "uploadStatus": "uploaded",
+            "privacyStatus": "public",
+            "license": "youtube",
+            "embeddable": true,
+            "publicStatsViewable": true,
+            "madeForKids": false
+          },
+          "liveStreamingDetails": {
+            "actualStartTime": "2026-12-21T09:59:36Z",
+            "scheduledStartTime": "2026-12-21T10:00:00Z",
+            "concurrentViewers": "72",
+            "activeLiveChatId": "Cg0KC1llQ1RMSDFHZWl3KicKGFVDTUVpeVY4TjJKOTNHZFBObHRQWU02dxILWWVDVExIMUdlaXc"
+          }
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultsPerPage": 1
+      }
+    }
+  }
+}

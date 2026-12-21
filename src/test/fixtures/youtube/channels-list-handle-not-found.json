@@ -1,0 +1,22 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A handle that doesn't exist: the response has no items key at all (videos.list returns items: [] instead).",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/channels?part=snippet&forHandle=@no-such-handle-zz9&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#channelListResponse",
+      "etag": "RuuXzTIr0OoDqI4S0RU6n4FqKEM",
+      "pageInfo": {
+        "totalResults": 0,
+        "resultsPerPage": 5
+      }
+    }
+  }
+}
