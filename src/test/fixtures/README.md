@@ -1,6 +1,6 @@
 # Recorded API fixtures
 
-Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) on 2026-12-21, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
+Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) on 2026-12-21 and 2026-12-22, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
 
 Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body); the Gemini files also hold `durationMs`, how long the call took. The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date and its quirks in a comment.
 
@@ -22,15 +22,17 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 
 ## Gemini
 
-`generateContent` with a YouTube URL. Only `generate-content-ok.json` carries the request the spike chose (model, settings, prompt and response schema; findings on #3). The error fixtures keep the earlier prompts they were recorded with; their responses don't depend on the prompt.
+`generateContent` with a YouTube URL. Every file carries the request the spike chose: prompt, response schema, 0.5 fps and low media resolution (findings on #3). The model is `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite` on a 503 or a per-day 429; each file's URL names the model it was sent to.
 
-| File                                        | Shows                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `generate-content-ok.json`                  | A Summary written, as JSON matching the response schema                                           |
-| `generate-content-429-per-minute.json`      | 429 `RESOURCE_EXHAUSTED` for the free tier's input tokens per minute, with `RetryInfo.retryDelay` |
-| `generate-content-503-unavailable.json`     | 503 `UNAVAILABLE`, "high demand"; common on the free tier                                         |
-| `generate-content-403-not-public.json`      | 403 `PERMISSION_DENIED` for a members-only upload; nonexistent IDs answer the same                |
-| `generate-content-400-too-many-tokens.json` | 400 `INVALID_ARGUMENT` when the upload's tokens exceed the model's 1,048,576-token input limit    |
+| File                                        | Shows                                                                                               |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `generate-content-ok.json`                  | A Summary from `gemini-3.8-flash`, as JSON matching the response schema                             |
+| `generate-content-ok-flash-lite.json`       | A Summary from the fallback, `gemini-3.5-flash-lite`                                                |
+| `generate-content-429-per-minute.json`      | 429 `RESOURCE_EXHAUSTED` for the free tier's input tokens per minute, with `RetryInfo.retryDelay`   |
+| `generate-content-429-per-day.json`         | 429 `RESOURCE_EXHAUSTED` for the free tier's requests per day, with a `retryDelay` of most of a day |
+| `generate-content-503-unavailable.json`     | 503 `UNAVAILABLE`, "high demand"                                                                    |
+| `generate-content-403-not-public.json`      | 403 `PERMISSION_DENIED` for a members-only upload; nonexistent IDs answer the same                  |
+| `generate-content-400-too-many-tokens.json` | 400 `INVALID_ARGUMENT` when the upload's tokens exceed the model's 1,048,576-token input limit      |
 
 ## Telegram
 

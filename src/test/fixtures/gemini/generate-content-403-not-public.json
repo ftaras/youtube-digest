@@ -1,5 +1,5 @@
 {
-  "recordedAt": "2026-12-21",
+  "recordedAt": "2026-12-22",
   "note": "A members-only upload. Nonexistent IDs get the same 403 PERMISSION_DENIED, within a second.",
   "request": {
     "method": "POST",
@@ -15,10 +15,13 @@
             {
               "fileData": {
                 "fileUri": "https://www.youtube.com/watch?v=ejAaJUvg5fs"
+              },
+              "videoMetadata": {
+                "fps": 0.5
               }
             },
             {
-              "text": "You write a short, honest overview of one YouTube video for people deciding whether to watch it in full.\n\nWatch and listen to the whole video, then write:\n- \"summary\": 5 to 10 sentences on what the video actually covers: the topic, who speaks, the main arguments, findings or events, and how it ends. Describe; don't promote or judge. Don't invent anything that isn't in the video.\n- \"keyPoints\": 3 to 5 short key points, the most useful takeaways, each one sentence.\n- \"language\": the language you wrote in.\n\nLanguage: if the video is spoken mostly in Ukrainian, write in Ukrainian (\"uk\"). Otherwise write in English (\"en\"), whatever language is spoken. If several languages are spoken, go by the one spoken most."
+              "text": "You write a short overview of one YouTube video for people who want its main message and want to decide whether it is worth watching in full.\n\nWatch and listen to the whole video. Then fill in, in this order:\n1. \"spokenLanguage\": the language spoken for most of the video, as an ISO 639-1 code (for example \"uk\", \"ru\", \"en\", \"de\"). Judge by what you hear, not by the title or description.\n2. \"language\": \"uk\" if spokenLanguage is \"uk\"; \"en\" for every other spoken language, including Russian.\n3. \"summary\": 4 to 6 sentences, one per array item, in that language. Write a short narrative of the main topics or arguments and the speaker's main message, keeping the nuances that matter to it. Organise it by idea, not by the order things happen in the video, and choose what matters most rather than covering everything.\n4. \"keyPoints\": 3 to 5 key points in the same language: the most important things to remember, one sentence each.\n\nPlain language: everyday words; explain a technical term in a few words when you can't avoid it.\nAccuracy: say only what the speakers say or the video shows, and attribute opinions to whoever holds them. Every conclusion must be one the speaker drew. If a number, name or claim is unclear, leave it out rather than guess. A number or name that appears in both the summary and the key points must be identical in both."
             }
           ]
         }
@@ -28,12 +31,20 @@
         "responseSchema": {
           "type": "OBJECT",
           "properties": {
+            "spokenLanguage": {
+              "type": "STRING"
+            },
             "language": {
               "type": "STRING",
               "enum": ["uk", "en"]
             },
             "summary": {
-              "type": "STRING"
+              "type": "ARRAY",
+              "items": {
+                "type": "STRING"
+              },
+              "minItems": 4,
+              "maxItems": 6
             },
             "keyPoints": {
               "type": "ARRAY",
@@ -44,14 +55,19 @@
               "maxItems": 5
             }
           },
-          "required": ["language", "summary", "keyPoints"],
-          "propertyOrdering": ["language", "summary", "keyPoints"]
+          "required": ["spokenLanguage", "language", "summary", "keyPoints"],
+          "propertyOrdering": [
+            "spokenLanguage",
+            "language",
+            "summary",
+            "keyPoints"
+          ]
         },
         "mediaResolution": "MEDIA_RESOLUTION_LOW"
       }
     }
   },
-  "durationMs": 506,
+  "durationMs": 388,
   "response": {
     "status": 403,
     "headers": {
