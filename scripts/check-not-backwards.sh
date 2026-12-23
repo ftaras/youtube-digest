@@ -5,8 +5,9 @@
 # may go back. Run it in a checkout with the full history.
 #
 # LIVE_IMAGE is the image Cloud Run serves now. Ours are tagged with their
-# commit SHA (ADR 0004); Google's placeholder, which the first deploy
-# replaces, has no SHA, so anything may replace it.
+# commit SHA (ADR 0004). Only Google's placeholder, which the first deploy
+# replaces, may have none; any other image without one (a pinned digest, say)
+# stops the deploy, as it can't tell what is live.
 #
 # Usage: scripts/check-not-backwards.sh LIVE_IMAGE SHA
 set -euo pipefail
@@ -16,10 +17,16 @@ if (($# != 2)); then
   exit 2
 fi
 image="$1" new_sha="$2"
-live_sha="${image##*:}"
-if [[ "$image" != *:* || ! "$live_sha" =~ ^[0-9a-f]{40}$ ]]; then
-  echo "Production runs $image, which isn't one of our commits: nothing to compare."
+# The image the setup wizard creates the Cloud Run service with.
+placeholder="us-docker.pkg.dev/cloudrun/container/hello"
+if [[ "$image" == "$placeholder" ]]; then
+  echo "Production runs Google's placeholder: nothing to compare."
   exit 0
+fi
+live_sha="${image##*:}"
+if [[ "$image" == *@* || ! "$live_sha" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Production runs $image, which isn't tagged with a commit SHA, so it can't tell whether $new_sha is older. Stopped; production unchanged." >&2
+  exit 1
 fi
 if [[ "$new_sha" == "$live_sha" ]]; then
   echo "Production already runs $new_sha: deploying it again, with today's settings."

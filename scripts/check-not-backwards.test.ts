@@ -52,6 +52,24 @@ test("lets the first deploy replace Google's placeholder", async () => {
   expect(result.exitCode).toBe(0);
 });
 
+test("stops when production runs an image pinned by digest", async () => {
+  const image = `${registry}@sha256:${"ab".repeat(32)}`;
+
+  const result = await check(image, newer);
+
+  expect(result.exitCode).not.toBe(0);
+  expect(result.output).toContain(image);
+});
+
+test("stops when production runs an image without a commit SHA tag", async () => {
+  const image = `${registry}:latest`;
+
+  const result = await check(image, newer);
+
+  expect(result.exitCode).not.toBe(0);
+  expect(result.output).toContain(image);
+});
+
 test("stops when it can't find production's commit in the history", async () => {
   const unknown = "0123456789abcdef0123456789abcdef01234567";
 
