@@ -291,7 +291,7 @@ flowchart LR
     docs -- no --> deploy(["Deploy, drawn below"])
 ```
 
-A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
+Deploys and rollbacks wait in one queue, so only one runs at a time, and a deploy never moves production to an older commit; only a rollback does. A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
 
 ```mermaid
 sequenceDiagram
@@ -301,6 +301,10 @@ sequenceDiagram
     participant DB as Postgres
     participant CR as Cloud Run
 
+    D->>CR: which commit is live?
+    opt live commit is newer
+        D-->>D: stop, production unchanged
+    end
     D->>GH: push the image, tagged with the SHA
     D->>AR: push the same image
     D->>DB: apply migrations
@@ -308,7 +312,13 @@ sequenceDiagram
     D->>CR: /health on the new revision
     alt healthy, right SHA
         D->>CR: move traffic
+        D->>AR: move the production tag
         D->>GH: move the production tag
+        opt a tag won't move
+            D->>CR: traffic back to the previous revision
+            D->>AR: production tag back to the previous SHA
+            D->>GH: production tag back to the previous SHA
+        end
     else not healthy
         D-->>D: stop, production unchanged
     end
