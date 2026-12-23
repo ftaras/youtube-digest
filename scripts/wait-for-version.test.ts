@@ -17,12 +17,7 @@ test("passes once /health reports the version", async () => {
     { status: 200, body: { status: "ok", version } },
   ]);
 
-  const result = await runScript("wait-for-version.sh", [
-    url,
-    version,
-    "3",
-    "0",
-  ]);
+  const result = await waitFor(url, 3);
 
   expect(result.exitCode).toBe(0);
 });
@@ -33,12 +28,7 @@ test("asks again while /health isn't ready yet", async () => {
     { status: 200, body: { status: "ok", version } },
   ]);
 
-  const result = await runScript("wait-for-version.sh", [
-    url,
-    version,
-    "3",
-    "0",
-  ]);
+  const result = await waitFor(url, 3);
 
   expect(result.exitCode).toBe(0);
 });
@@ -49,17 +39,22 @@ test("fails, saying what it got, while /health reports another version", async (
     { status: 200, body: { status: "ok", version: older } },
   ]);
 
-  const result = await runScript("wait-for-version.sh", [
-    url,
-    version,
-    "2",
-    "0",
-  ]);
+  const result = await waitFor(url, 2);
 
   expect(result.exitCode).not.toBe(0);
   expect(result.output).toContain(older);
-  expect(result.output).toContain(version);
+  expect(result.output).toContain(`never reported version ${version}`);
 });
+
+/** Runs the script against `url`, asking up to `attempts` times without pausing. */
+function waitFor(url: string, attempts: number) {
+  return runScript("wait-for-version.sh", [
+    url,
+    version,
+    String(attempts),
+    "0",
+  ]);
+}
 
 interface Answer {
   status: number;

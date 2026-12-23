@@ -8,7 +8,7 @@ This is also a learning project: the full software lifecycle with AI coding agen
 
 - TypeScript (strict), Node 22, ES modules
 - Vitest for tests, ESLint (typescript-eslint strict, type-checked), Prettier
-- GitHub Actions for CI (`.github/workflows/ci.yml`) and the deploy on merge (`deploy.yml`), which shares the `production` queue with the rollback. Their checks live in `scripts/`, tested with Vitest
+- GitHub Actions for CI (`.github/workflows/ci.yml`) and the deploy on merge (`deploy.yml`), which queues in the `production` concurrency group. The scripts they share are in `scripts/`; the checks among them have Vitest tests
 - Postgres through Drizzle ORM and `pg`: tables in `src/db/schema.ts`, migrations in `migrations/`
 - Testcontainers: tests run against a real Postgres in Docker. Database tests take the `db` fixture from `test` in `src/test/database.ts`: their file's own copy of the migrated template
 - Recorded API responses: fakes and adapter tests for YouTube, Gemini and Telegram replay `src/test/fixtures/`. For a case not recorded there, copy the closest recording in the test, change only what the case needs, and say what you changed. Its `README.md` lists each fixture and how to record it again

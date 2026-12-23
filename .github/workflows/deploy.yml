@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 
-# One deploy or rollback at a time: the rollback workflow joins this group.
+# One deploy at a time; the rollback (#10) is to join this group too.
 # Without `queue: max`, GitHub keeps only one waiting run and cancels the
 # older one, so a merge could silently cancel a waiting rollback.
 concurrency:
@@ -57,6 +57,7 @@ jobs:
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+          project_id: ${{ vars.GCP_PROJECT_ID }}
       - uses: google-github-actions/setup-gcloud@v3
 
       - name: Sign in to ghcr.io and Google's registry
@@ -124,7 +125,8 @@ jobs:
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
         run: |
           # The Website's settings replace all of the revision's environment
-          # variables. jq reads them from the environment, so no value is on a
+          # variables, so a setting missing here is gone from production: a new
+          # one goes in both lists above and below, and in scripts/setup.sh. jq reads them from the environment, so no value is on a
           # command line; JSON is also YAML, which gcloud expects.
           settings="$RUNNER_TEMP/website-settings.yaml"
           trap 'rm -f "$settings"' EXIT

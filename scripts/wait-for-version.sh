@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Waits until URL/health answers 200 with status ok and exactly VERSION, asking
 # up to ATTEMPTS times, SECONDS_BETWEEN apart. Prints every answer it gets, so
-# a failure shows what came back instead. Used by CI's smoke test and by the
-# deploy and rollback workflows (ADR 0006).
+# a failure shows what came back instead. CI's smoke test and the deploy run
+# it (ADR 0006); the rollback (#10) is to run it too.
 #
 # Usage: scripts/wait-for-version.sh URL VERSION ATTEMPTS SECONDS_BETWEEN
 set -euo pipefail
