@@ -75,10 +75,13 @@ jobs:
         run: |
           service=$(gcloud run services describe "$SERVICE" --region="$GCP_REGION" --format=json)
           revision=$(jq -r '[.status.traffic[] | select((.percent // 0) > 0)] | max_by(.percent) | .revisionName' <<<"$service")
-          image=$(gcloud run revisions describe "$revision" --region="$GCP_REGION" --format='value(spec.containers[0].image)')
-          sha="${image##*:}"
-          [[ "$image" == *:* && "$sha" =~ ^[0-9a-f]{40}$ ]] || sha=""
-          echo "Production serves revision $revision, image $image"
+          # The commit comes from the revision's commit-sha label, which every
+          # deploy sets, not from the image name: Cloud Run may report the image
+          # pinned by digest. Google's placeholder has no label.
+          details=$(gcloud run revisions describe "$revision" --region="$GCP_REGION" --format=json)
+          image=$(jq -r '.spec.containers[0].image' <<<"$details")
+          sha=$(jq -r '.metadata.labels["commit-sha"] // empty' <<<"$details")
+          echo "Production serves revision $revision, commit ${sha:-unknown}, image $image"
           {
             echo "revision=$revision"
             echo "image=$image"
@@ -88,8 +91,9 @@ jobs:
 
       - name: Stop if production already runs a newer commit
         env:
+          LIVE_SHA: ${{ steps.live.outputs.sha }}
           LIVE_IMAGE: ${{ steps.live.outputs.image }}
-        run: scripts/check-not-backwards.sh "$LIVE_IMAGE" "$APP_VERSION"
+        run: scripts/check-not-backwards.sh "$LIVE_SHA" "$LIVE_IMAGE" "$APP_VERSION"
 
       - name: Build the image
         run: |
@@ -142,15 +146,25 @@ jobs:
             ADMIN_EMAIL: env.ADMIN_EMAIL
           }' >"$settings"
           # The service-level limit of 2 instances carries over; don't pass
-          # --max-instances, which would add a per-revision limit.
+          # --max-instances, which would add a per-revision limit. The
+          # commit-sha label tells the next deploy which commit is live; the
+          # rollback (#10) must set it too.
           gcloud run deploy "$SERVICE" --image="$AR_IMAGE:$APP_VERSION" --region="$GCP_REGION" \
-            --no-traffic --tag=candidate --env-vars-file="$settings" --quiet
+            --no-traffic --tag=candidate --env-vars-file="$settings" \
+            --update-labels="commit-sha=$APP_VERSION" --quiet
           service=$(gcloud run services describe "$SERVICE" --region="$GCP_REGION" --format=json)
           revision=$(jq -r .status.latestCreatedRevisionName <<<"$service")
           url=$(jq -r '.status.traffic[] | select(.tag == "candidate") | .url' <<<"$service")
           tagged=$(jq -r '.status.traffic[] | select(.tag == "candidate") | .revisionName' <<<"$service")
           [[ -n "$url" && "$tagged" == "$revision" ]] || {
             echo "::error::Cloud Run doesn't show the candidate tag on the new revision $revision."
+            exit 1
+          }
+          # Without its label, the next deploy couldn't tell this one is live.
+          label=$(gcloud run revisions describe "$revision" --region="$GCP_REGION" \
+            --format=json | jq -r '.metadata.labels["commit-sha"] // empty')
+          [[ "$label" == "$APP_VERSION" ]] || {
+            echo "::error::The new revision $revision has commit-sha label '$label', not $APP_VERSION."
             exit 1
           }
           echo "New revision $revision at $url"

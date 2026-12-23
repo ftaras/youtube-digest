@@ -23,7 +23,7 @@ afterAll(() => {
 });
 
 test("stops when production already runs a newer commit", async () => {
-  const result = await check(`${registry}:${newer}`, older);
+  const result = await check(ours(newer), older);
 
   expect(result.exitCode).not.toBe(0);
   expect(result.output).toContain(newer);
@@ -31,56 +31,83 @@ test("stops when production already runs a newer commit", async () => {
 });
 
 test("lets a newer commit through", async () => {
-  const result = await check(`${registry}:${older}`, newer);
+  const result = await check(ours(older), newer);
 
   expect(result.exitCode).toBe(0);
 });
 
 test("lets the commit in production through again, to refresh its settings", async () => {
-  const result = await check(`${registry}:${newer}`, newer);
+  const result = await check(ours(newer), newer);
 
   expect(result.exitCode).toBe(0);
 });
 
-test("lets the first deploy replace Google's placeholder", async () => {
-  // The image the setup wizard starts the Cloud Run service with.
+test("stops when it can't find production's commit in the history", async () => {
+  const unknown = "0123456789abcdef0123456789abcdef01234567";
+
+  const result = await check(ours(unknown), newer);
+
+  expect(result.exitCode).not.toBe(0);
+  expect(result.output).toContain(unknown);
+});
+
+// The image the setup wizard starts the Cloud Run service with, as Cloud Run
+// reported it in the first deploy (run 51428938707).
+const placeholder = "us-docker.pkg.dev/cloudrun/container/hello";
+const placeholderDigest =
+  "sha256:44bfcbb0d45a7e7354093bf16c66c8c3bc955151b5c7c6f52e1c19f008c4c8f6";
+
+test("lets the first deploy replace Google's placeholder, pinned by digest", async () => {
   const result = await check(
-    "us-docker.pkg.dev/cloudrun/container/hello",
+    { sha: "", image: `${placeholder}@${placeholderDigest}` },
     older,
   );
 
   expect(result.exitCode).toBe(0);
 });
 
-test("stops when production runs an image pinned by digest", async () => {
-  const image = `${registry}@sha256:${"ab".repeat(32)}`;
+test("lets the first deploy replace Google's placeholder, named plainly", async () => {
+  const result = await check({ sha: "", image: placeholder }, older);
 
-  const result = await check(image, newer);
+  expect(result.exitCode).toBe(0);
+});
+
+test("stops when production's revision has no commit label", async () => {
+  const image = `${registry}:${newer}`;
+
+  const result = await check({ sha: "", image }, older);
 
   expect(result.exitCode).not.toBe(0);
   expect(result.output).toContain(image);
 });
 
-test("stops when production runs an image without a commit SHA tag", async () => {
-  const image = `${registry}:latest`;
+test("stops on the placeholder with any other tag", async () => {
+  const image = `${placeholder}:latest`;
 
-  const result = await check(image, newer);
+  const result = await check({ sha: "", image }, older);
 
   expect(result.exitCode).not.toBe(0);
   expect(result.output).toContain(image);
 });
 
-test("stops when it can't find production's commit in the history", async () => {
-  const unknown = "0123456789abcdef0123456789abcdef01234567";
+interface Live {
+  /** The revision's `commit-sha` label; empty when it has none. */
+  sha: string;
+  image: string;
+}
 
-  const result = await check(`${registry}:${unknown}`, newer);
+/**
+ * A revision one of our deploys started: labelled with its commit, and its
+ * image reported pinned by digest, as Cloud Run may report it.
+ */
+function ours(sha: string): Live {
+  return { sha, image: `${registry}@sha256:${"ab".repeat(32)}` };
+}
 
-  expect(result.exitCode).not.toBe(0);
-  expect(result.output).toContain(unknown);
-});
-
-function check(liveImage: string, sha: string) {
-  return runScript("check-not-backwards.sh", [liveImage, sha], { cwd: repo });
+function check(live: Live, sha: string) {
+  return runScript("check-not-backwards.sh", [live.sha, live.image, sha], {
+    cwd: repo,
+  });
 }
 
 function commit(message: string): string {
