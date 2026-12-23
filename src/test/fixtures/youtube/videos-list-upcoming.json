@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A scheduled live stream that hasn't started: liveBroadcastContent is \"upcoming\", duration P0D, only scheduledStartTime.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=CkgYbtpew7E&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "GIV5bvOo-OwGaHYUl0m5JpoXyws",
+      "items": [
+        {
+          "kind": "youtube#video",
+          "etag": "P6F0hjwNUPUGj2rsxp068XjHSHs",
+          "id": "CkgYbtpew7E",
+          "snippet": {
+            "publishedAt": "2026-12-17T17:31:33Z",
+            "channelId": "UCLA_DiR1FfKNvjuUpBHmylQ",
+            "title": "Moon Base Update: December 2026 (Dec. 21, 2026)",
+            "description": "Join NASA leaders — and Apollo flight director Gene Kranz — for the latest updates on our Moon Base, including plans for the future of mission control.\n\nParticipants in the fireside chat, taking place at NASA's Johnson Space Center in Houston, will include:\n- NASA Administrator Jared Isaacman\n- Gene Kranz, Apollo Flight Director \n- Carlos García-Galán, program manager, Moon Base \n- Emily Nelson, Chief Flight Director \n\nFollowing the fireside chat, Isaacman, García-Galán, and Nelson will take questions from the media.\n\nLearn more about Moon Base, humanity's first lunar outpost: https://www.nasa.gov/moonbase/",
+            "thumbnails": {
+              "default": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/default.jpg?v=6b241c76",
+                "width": 120,
+                "height": 90
+              },
+              "medium": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/mqdefault.jpg?v=6b241c76",
+                "width": 320,
+                "height": 180
+              },
+              "high": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/hqdefault.jpg?v=6b241c76",
+                "width": 480,
+                "height": 360
+              },
+              "standard": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/sddefault.jpg?v=6b241c76",
+                "width": 640,
+                "height": 480
+              },
+              "maxres": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/maxresdefault.jpg?v=6b241c76",
+                "width": 1280,
+                "height": 720
+              },
+              "fhd": {
+                "url": "https://i.ytimg.com/vi/CkgYbtpew7E/fhddefault.jpg?v=6b241c76",
+                "width": 1920,
+                "height": 1080
+              }
+            },
+            "channelTitle": "NASA",
+            "categoryId": "28",
+            "liveBroadcastContent": "upcoming",
+            "defaultLanguage": "en",
+            "localized": {
+              "title": "Moon Base Update: December 2026 (Dec. 21, 2026)",
+              "description": "Join NASA leaders — and Apollo flight director Gene Kranz — for the latest updates on our Moon Base, including plans for the future of mission control.\n\nParticipants in the fireside chat, taking place at NASA's Johnson Space Center in Houston, will include:\n- NASA Administrator Jared Isaacman\n- Gene Kranz, Apollo Flight Director \n- Carlos García-Galán, program manager, Moon Base \n- Emily Nelson, Chief Flight Director \n\nFollowing the fireside chat, Isaacman, García-Galán, and Nelson will take questions from the media.\n\nLearn more about Moon Base, humanity's first lunar outpost: https://www.nasa.gov/moonbase/"
+            },
+            "defaultAudioLanguage": "en"
+          },
+          "contentDetails": {
+            "duration": "P0D",
+            "dimension": "2d",
+            "definition": "sd",
+            "caption": "false",
+            "licensedContent": false,
+            "contentRating": {},
+            "projection": "rectangular"
+          },
+          "status": {
+            "uploadStatus": "uploaded",
+            "privacyStatus": "public",
+            "license": "youtube",
+            "embeddable": true,
+            "publicStatsViewable": true,
+            "madeForKids": false
+          },
+          "liveStreamingDetails": {
+            "scheduledStartTime": "2026-12-21T15:30:00Z"
+          }
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultsPerPage": 1
+      }
+    }
+  }
+}

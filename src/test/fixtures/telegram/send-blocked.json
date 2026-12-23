@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "The User blocked the bot.",
+  "request": {
+    "method": "POST",
+    "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage",
+    "body": {
+      "chat_id": 2000000001,
+      "text": "Recording a test fixture for YouTube Digest (ticket #5): blocked"
+    }
+  },
+  "response": {
+    "status": 403,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body": {
+      "ok": false,
+      "error_code": 403,
+      "description": "Forbidden: bot was blocked by the user"
+    }
+  }
+}

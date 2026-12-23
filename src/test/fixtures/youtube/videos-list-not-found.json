@@ -1,0 +1,23 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A nonexistent ID: YouTube leaves it out of items. Private and deleted uploads are expected to be left out the same way, but none was recorded.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=AAAAAAAAAAA&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "YIUPVpqNjppyCWOZfL-19bLb7uk",
+      "items": [],
+      "pageInfo": {
+        "totalResults": 0,
+        "resultsPerPage": 0
+      }
+    }
+  }
+}

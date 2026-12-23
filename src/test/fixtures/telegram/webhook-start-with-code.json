@@ -1,0 +1,39 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "The update Telegram POSTs to the webhook when a User taps Start on t.me/<bot>?start=<code>. Recorded with getUpdates while the webhook was off; the webhook body is the same Update object. Telegram also sends the header X-Telegram-Bot-Api-Secret-Token.",
+  "request": {
+    "method": "POST",
+    "url": "<WEBSITE_URL>/telegram/webhook",
+    "headers": {
+      "x-telegram-bot-api-secret-token": "<TELEGRAM_WEBHOOK_SECRET>"
+    },
+    "body": {
+      "update_id": 408490379,
+      "message": {
+        "message_id": 6,
+        "from": {
+          "id": 2000000001,
+          "is_bot": false,
+          "first_name": "Test",
+          "username": "test_user",
+          "language_code": "uk"
+        },
+        "chat": {
+          "id": 2000000001,
+          "first_name": "Test",
+          "username": "test_user",
+          "type": "private"
+        },
+        "date": 1797881748,
+        "text": "/start fixture5code",
+        "entities": [
+          {
+            "offset": 0,
+            "length": 6,
+            "type": "bot_command"
+          }
+        ]
+      }
+    }
+  }
+}

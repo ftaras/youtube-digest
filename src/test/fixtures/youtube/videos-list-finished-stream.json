@@ -1,0 +1,122 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "A finished live stream: liveBroadcastContent is \"none\", actualEndTime is set and duration is the stream's length.",
+  "request": {
+    "method": "GET",
+    "url": "https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,liveStreamingDetails,status&id=FYbrGTg8DgE&key=<YOUTUBE_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=UTF-8"
+    },
+    "body": {
+      "kind": "youtube#videoListResponse",
+      "etag": "OJClAOTvqtp86_zeLmiQYoIAt3Q",
+      "items": [
+        {
+          "kind": "youtube#video",
+          "etag": "YZWyY8lpuJOqn-ziiczeI4Jqt2Q",
+          "id": "FYbrGTg8DgE",
+          "snippet": {
+            "publishedAt": "2026-12-19T19:07:04Z",
+            "channelId": "UCPY6gj8G7dqwPxg9KwHrj5Q",
+            "title": "Залужний подав заяву про звільнення з посади посла у Великій Британії | Що відомо | Новини 19 грудня",
+            "description": "Валерій Залужний подав заяву про звільнення з посади посла України у Великій Британії, повідомила Суспільному його медіарадниця Оксана Тороп. Радник президента Дмитро Литвин заявив, що Володимир Зеленський на той момент заяви ще не отримав. Що відомо про заяву Залужного та реакцію Офісу Президента – наживо в проєкті «Суспільне Студія».\n\nПідписуйтесь на наш канал та тисніть дзвіночок https://youtube.com/@SuspilneNews",
+            "thumbnails": {
+              "default": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/default.jpg",
+                "width": 120,
+                "height": 90
+              },
+              "medium": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/mqdefault.jpg",
+                "width": 320,
+                "height": 180
+              },
+              "high": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/hqdefault.jpg",
+                "width": 480,
+                "height": 360
+              },
+              "standard": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/sddefault.jpg",
+                "width": 640,
+                "height": 480
+              },
+              "maxres": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/maxresdefault.jpg",
+                "width": 1280,
+                "height": 720
+              },
+              "fhd": {
+                "url": "https://i.ytimg.com/vi/FYbrGTg8DgE/fhddefault.jpg",
+                "width": 1920,
+                "height": 1080
+              }
+            },
+            "channelTitle": "Суспільне Новини",
+            "tags": [
+              "Суспільне",
+              "Суспільне новини",
+              "новини",
+              "новини України",
+              "останні новини",
+              "Залужний",
+              "Залужний подав заяву про звільнення",
+              "відставка Залужного",
+              "посол у Британії",
+              "звільнення з посади посла",
+              "заява про звільнення",
+              "українські дипломати",
+              "ексголовнокомандувач ЗСУ",
+              "головнокомандувач Залужний",
+              "новини України 19 грудня",
+              "заява про звільнення Залужного",
+              "Залужний подав у відставку",
+              "звільнення Залужного з посади посла",
+              "Оксана Тороп",
+              "медіарадниця Залужного",
+              "заява Залужного",
+              "Залужний і Зеленський"
+            ],
+            "categoryId": "25",
+            "liveBroadcastContent": "none",
+            "defaultLanguage": "uk",
+            "localized": {
+              "title": "Залужний подав заяву про звільнення з посади посла у Великій Британії | Що відомо | Новини 19 грудня",
+              "description": "Валерій Залужний подав заяву про звільнення з посади посла України у Великій Британії, повідомила Суспільному його медіарадниця Оксана Тороп. Радник президента Дмитро Литвин заявив, що Володимир Зеленський на той момент заяви ще не отримав. Що відомо про заяву Залужного та реакцію Офісу Президента – наживо в проєкті «Суспільне Студія».\n\nПідписуйтесь на наш канал та тисніть дзвіночок https://youtube.com/@SuspilneNews"
+            },
+            "defaultAudioLanguage": "uk"
+          },
+          "contentDetails": {
+            "duration": "PT2H45M55S",
+            "dimension": "2d",
+            "definition": "hd",
+            "caption": "false",
+            "licensedContent": true,
+            "contentRating": {},
+            "projection": "rectangular"
+          },
+          "status": {
+            "uploadStatus": "processed",
+            "privacyStatus": "public",
+            "license": "youtube",
+            "embeddable": true,
+            "publicStatsViewable": true,
+            "madeForKids": false
+          },
+          "liveStreamingDetails": {
+            "actualStartTime": "2026-12-19T16:15:03Z",
+            "actualEndTime": "2026-12-19T19:00:15Z",
+            "scheduledStartTime": "2026-12-19T16:16:00Z"
+          }
+        }
+      ],
+      "pageInfo": {
+        "totalResults": 1,
+        "resultsPerPage": 1
+      }
+    }
+  }
+}

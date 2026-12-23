@@ -1,0 +1,27 @@
+{
+  "recordedAt": "2026-12-21",
+  "note": "Rate limited. Recorded from a burst of sendChatAction calls (to avoid flooding a chat with messages); sendMessage returns the same error body.",
+  "request": {
+    "method": "POST",
+    "url": "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendChatAction",
+    "body": {
+      "chat_id": 2000000001,
+      "action": "typing"
+    }
+  },
+  "response": {
+    "status": 429,
+    "headers": {
+      "content-type": "application/json",
+      "retry-after": "7"
+    },
+    "body": {
+      "ok": false,
+      "error_code": 429,
+      "description": "Too Many Requests: retry after 7",
+      "parameters": {
+        "retry_after": 7
+      }
+    }
+  }
+}
