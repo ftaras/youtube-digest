@@ -1,6 +1,6 @@
 {
   "recordedAt": "2026-12-21",
-  "note": "A Summary from gemini-3.8-flash for a 15-minute Ukrainian upload: JSON text in candidates[0].content.parts[0].text matching the response schema; usageMetadata has the token counts, including thoughtsTokenCount.",
+  "note": "A Summary from gemini-3.8-flash for a 15-minute Ukrainian upload: JSON text in candidates[0].content.parts[0].text matching the response schema; usageMetadata has the token counts, including thoughtsTokenCount. Recorded before the prompt gained \"exactly one sentence per array item\".",
   "request": {
     "method": "POST",
     "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",

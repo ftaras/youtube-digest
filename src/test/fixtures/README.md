@@ -1,6 +1,6 @@
 # Recorded API fixtures
 
-Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) on 2026-12-21 and 2026-12-22, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
+Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) between 2026-12-21 and 2026-12-23, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
 
 Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body); the Gemini files also hold `durationMs`, how long the call took. The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date and its quirks in a comment.
 
@@ -22,7 +22,7 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 
 ## Gemini
 
-`generateContent` with a YouTube URL. Every file carries the request the spike chose: prompt, response schema, 0.5 fps and low media resolution (findings on #3). The model is `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite` on a 503 or a per-day 429; each file's URL names the model it was sent to.
+`generateContent` with a YouTube URL. Every file carries the request the spike chose: prompt, response schema, 0.5 fps and low media resolution (findings on #3). The model is `gemini-3.8-flash`, falling back to `gemini-3.5-flash-lite` on a 503 or a per-day 429; each file's URL names the model it was sent to. Two files from `gemini-3.8-flash`, `generate-content-ok.json` and `generate-content-429-per-day.json`, were recorded before the prompt gained the words "exactly one sentence per array item"; the rest carry the final prompt.
 
 | File                                        | Shows                                                                                               |
 | ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
