@@ -126,8 +126,9 @@ jobs:
         run: |
           # The Website's settings replace all of the revision's environment
           # variables, so a setting missing here is gone from production: a new
-          # one goes in both lists above and below, and in scripts/setup.sh. jq reads them from the environment, so no value is on a
-          # command line; JSON is also YAML, which gcloud expects.
+          # one goes in both lists above and below, and in scripts/setup.sh.
+          # jq reads them from the environment, so no value is on a command
+          # line; JSON is also YAML, which gcloud expects.
           settings="$RUNNER_TEMP/website-settings.yaml"
           trap 'rm -f "$settings"' EXIT
           jq -n '{
@@ -183,10 +184,17 @@ jobs:
         run: |
           scripts/move-production-tags.sh "$APP_VERSION" && exit 0
           echo "::error::Couldn't move the production tags, so traffic goes back to revision $LIVE_REVISION and the tags to ${LIVE_SHA:-where they were}."
+          # If the way back fails too, say what is left to fix by hand.
           gcloud run services update-traffic "$SERVICE" --region="$GCP_REGION" \
-            --to-revisions="$LIVE_REVISION=100" --quiet
+            --to-revisions="$LIVE_REVISION=100" --quiet || {
+            echo "::error::Couldn't move traffic back either: the Website serves $APP_VERSION, the production tags may not. Run the rollback, or move traffic to $LIVE_REVISION by hand."
+            exit 1
+          }
           if [[ -n "$LIVE_SHA" ]]; then
-            scripts/move-production-tags.sh "$LIVE_SHA"
+            scripts/move-production-tags.sh "$LIVE_SHA" || {
+              echo "::error::Traffic is back on $LIVE_REVISION, but the production tags couldn't all move back to $LIVE_SHA: check both registries and move them by hand (scripts/move-production-tags.sh $LIVE_SHA)."
+              exit 1
+            }
           else
             echo "::warning::Production ran Google's placeholder, which has no production tag to return to."
           fi

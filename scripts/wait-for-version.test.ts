@@ -8,8 +8,9 @@ const version = "0123456789abcdef0123456789abcdef01234567";
 let server: Server | undefined;
 
 afterEach(async () => {
-  await new Promise((resolve) => server?.close(resolve));
+  const running = server;
   server = undefined;
+  if (running) await new Promise((resolve) => running.close(resolve));
 });
 
 test("passes once /health reports the version", async () => {
