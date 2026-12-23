@@ -11,7 +11,7 @@ This is also a learning project: the full software lifecycle with AI coding agen
 - GitHub Actions for CI (`.github/workflows/ci.yml`)
 - Postgres through Drizzle ORM and `pg`: tables in `src/db/schema.ts`, migrations in `migrations/`
 - Testcontainers: tests run against a real Postgres in Docker. Database tests take the `db` fixture from `test` in `src/test/database.ts`: their file's own copy of the migrated template
-- Recorded API responses: fakes and adapter tests for YouTube, Gemini and Telegram replay `src/test/fixtures/`, never invented responses; its `README.md` lists each fixture and how to record it again
+- Recorded API responses: fakes and adapter tests for YouTube, Gemini and Telegram replay `src/test/fixtures/`. For a case not recorded there, copy the closest recording in the test, change only what the case needs, and say what you changed. Its `README.md` lists each fixture and how to record it again
 - zod, for the settings in `src/settings.ts`: one schema per start command, each setting also listed in `.env.example`
 - Hono, served by `@hono/node-server`: the Website app is `createWebsite` in `src/website/app.ts`; tests send it requests in-process
 - Production: the Website on Google Cloud Run (`europe-west1`), Postgres on Neon, a Telegram bot, and GitHub environments `production` and `jobs`. All of it is provisioned by the setup wizard `scripts/setup.sh`, which a human runs. A ticket that adds a GitHub secret, variable or piece of infrastructure adds a stage to it

@@ -1,6 +1,6 @@
 # Recorded API fixtures
 
-Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) between 2026-12-21 and 2026-12-23, for the test fakes to replay. Fakes replay these instead of inventing responses, so they can't drift from what the services send.
+Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) between 2026-12-21 and 2026-12-23, for the test fakes to replay. Fakes replay these, so they can't drift from what the services send; `AGENTS.md` says how to cover a case that isn't recorded here.
 
 Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body); the Gemini files also hold `durationMs`, how long the call took. The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date and its quirks in a comment.
 
@@ -16,7 +16,8 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 | `videos-list-live.json`               | A stream in progress: `"live"`, duration `P0D`, no `actualEndTime`                                                            |
 | `videos-list-finished-stream.json`    | A finished stream: `"none"`, `actualEndTime` set, real duration                                                               |
 | `videos-list-members-only.json`       | A members-only upload; indistinguishable from a public one                                                                    |
-| `videos-list-not-found.json`          | An ID YouTube doesn't return (private, deleted or nonexistent): `items: []`                                                   |
+| `videos-list-not-found.json`          | A nonexistent ID: `items: []`. Private and deleted uploads are expected to answer the same, but none was recorded             |
+| `feed-not-found.json`                 | A channel ID that doesn't exist: the feed answers 404 with an HTML error page, not XML                                        |
 | `channels-list-handle.json`           | `channels.list` resolving an @handle                                                                                          |
 | `channels-list-handle-not-found.json` | An unknown handle: no `items` key at all                                                                                      |
 
