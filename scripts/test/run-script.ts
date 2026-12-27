@@ -5,6 +5,8 @@ export interface ScriptResult {
   exitCode: number;
   /** stdout and stderr together, as a workflow log shows them. */
   output: string;
+  /** stdout alone, for a script that prints its answer there. */
+  stdout: string;
 }
 
 /**
@@ -15,11 +17,11 @@ export interface ScriptResult {
 export function runScript(
   name: string,
   args: readonly string[],
-  options: { cwd?: string; env?: Record<string, string> } = {},
+  options: { cwd?: string; env?: Record<string, string>; input?: string } = {},
 ): Promise<ScriptResult> {
   const path = fileURLToPath(new URL(`../${name}`, import.meta.url));
   return new Promise((resolve, reject) => {
-    execFile(
+    const child = execFile(
       "bash",
       [path, ...args],
       {
@@ -36,8 +38,9 @@ export function runScript(
           reject(error ?? new Error(`${name} didn't finish`));
           return;
         }
-        resolve({ exitCode, output: stdout + stderr });
+        resolve({ exitCode, output: stdout + stderr, stdout });
       },
     );
+    child.stdin?.end(options.input ?? "");
   });
 }

@@ -65,7 +65,7 @@ flowchart TB
         repo["main"]
         ci["CI workflow"]
         deploy["Deploy workflow<br/>environment: production"]
-        rollback["Rollback workflow, run by hand<br/>environment: production"]
+        rollback["Rollback: the Deploy workflow<br/>run by hand<br/>environment: production"]
         jobs["Video Finder, Summary Writer,<br/>Digest Sender workflows<br/>environment: jobs"]
         keepalive["Keepalive workflow<br/>environment: jobs"]
         ghcr[("ghcr.io")]
@@ -291,7 +291,7 @@ flowchart LR
     docs -- no --> deploy(["Deploy, drawn below"])
 ```
 
-Deploys and rollbacks wait in one queue, so only one runs at a time, and a deploy never moves production to an older commit; only a rollback does. A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
+A rollback is the Deploy workflow run by hand, so deploys and rollbacks wait in one queue and only one runs at a time, and a deploy never moves production to an older commit; only a rollback does. A deploy starts the new revision with no traffic, and moves traffic only after `/health` on it answers with the new commit and reaches the database (ADR 0006). Rollback, drawn below, never touches the database, because migrations and settings are only ever added (ADR 0005).
 
 ```mermaid
 sequenceDiagram
@@ -326,10 +326,12 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    start(["Run Rollback"]) --> pick["Pick an earlier<br/>successful deploy"]
-    pick --> rev["New revision from its image,<br/>no traffic, database untouched"]
+    start(["Run Deploy by hand"]) --> pick{"A successful deploy<br/>older than production?"}
+    pick -- no --> same(["Production unchanged"])
+    pick -- yes --> copy["Copy its image from ghcr.io<br/>if Artifact Registry lost it"]
+    copy --> rev["New revision from its image,<br/>today's settings, no traffic,<br/>database untouched"]
     rev --> health{"Healthy?"}
-    health -- no --> same(["Production unchanged"])
+    health -- no --> same
     health -- yes --> live(["Traffic moves,<br/>production tag moves"])
 ```
 

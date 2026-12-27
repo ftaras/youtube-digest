@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Moves the `production` tag to SHA's image in Google's registry and on
-# ghcr.io (ADR 0004), trying each up to 3 times. The deploy runs it after
-# traffic has moved; the rollback (#10) is to run it too.
+# ghcr.io (ADR 0004), trying each up to 3 times. The deploy and the rollback
+# run it after traffic has moved.
 #
 # Needs AR_IMAGE and GHCR_IMAGE (image names without a tag) and docker signed
 # in to both registries.

@@ -5,6 +5,11 @@ name: Deploy
 # switch leaves production running what it ran. Docs-only merges skip it: the
 # same paths as .dockerignore, so a skipped merge can't have changed the image.
 # `*.md` matches root files only.
+#
+# Run by hand, it is the rollback: it returns production to an earlier
+# successful deploy's image, with today's settings, and leaves the database
+# alone, as migrations only ever add (ADR 0005). It shares every step from
+# starting the revision on, so both go live the same way.
 on:
   push:
     branches: [main]
@@ -13,13 +18,25 @@ on:
       - "*.md"
       - ".claude/**"
       - ".agents/**"
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: >-
+          Commit to roll back to. Leave empty for the newest successful deploy
+          older than the one in production. Run from main.
+        type: string
+        required: false
+        default: ""
+
+# Only whitespace gives a push its usual name, the commit message.
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Rollback to {0}', inputs.sha || 'the previous good deploy') || '' }}
 
 permissions:
   contents: read
 
-# One deploy at a time; the rollback (#10) is to join this group too.
-# Without `queue: max`, GitHub keeps only one waiting run and cancels the
-# older one, so a merge could silently cancel a waiting rollback.
+# One deploy or rollback at a time. Without `queue: max`, GitHub keeps only
+# one waiting run and cancels the older one, so a merge could silently cancel
+# a waiting rollback.
 concurrency:
   group: production
   cancel-in-progress: false
@@ -35,22 +52,41 @@ jobs:
     timeout-minutes: 30
     # Google trusts only this repo's main branch, and the deploy settings and
     # the Website's secrets live in this environment (scripts/setup.sh).
+    # Only a deploy is recorded in the environment's deploy history, which is
+    # what the rollback picks from: a rollback would be recorded under main's
+    # newest commit, which may never have deployed.
     environment:
       name: production
       url: ${{ steps.live.outputs.url }}
+      deployment: ${{ github.event_name == 'push' }}
     permissions:
       contents: read
       packages: write # push to ghcr.io and move its production tag
       id-token: write # sign in to Google Cloud without a stored key
+      deployments: read # the rollback reads the deploy history
+    # APP_VERSION, the commit production is to run, is set by the first step
+    # for a deploy and by the rollback once it has picked one.
     env:
-      APP_VERSION: ${{ github.sha }}
       GCP_REGION: ${{ vars.GCP_REGION }}
       SERVICE: ${{ vars.CLOUD_RUN_SERVICE }}
       AR_IMAGE: ${{ vars.GCP_ARTIFACT_REPOSITORY }}/app
     steps:
+      # The environment and Google trust only main, but they may say so less
+      # clearly.
+      - name: Stop unless run from main
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main ]] || {
+            echo "::error::Run the rollback from main, not $GITHUB_REF."
+            exit 1
+          }
+
+      - name: Deploy this commit
+        if: github.event_name == 'push'
+        run: echo "APP_VERSION=$GITHUB_SHA" >>"$GITHUB_ENV"
+
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # the backwards check compares commits
+          fetch-depth: 0 # both the backwards check and the rollback compare commits
           persist-credentials: false
 
       - uses: google-github-actions/auth@v3
@@ -90,12 +126,53 @@ jobs:
           } >>"$GITHUB_OUTPUT"
 
       - name: Stop if production already runs a newer commit
+        if: github.event_name == 'push'
         env:
           LIVE_SHA: ${{ steps.live.outputs.sha }}
           LIVE_IMAGE: ${{ steps.live.outputs.image }}
         run: scripts/check-not-backwards.sh "$LIVE_SHA" "$LIVE_IMAGE" "$APP_VERSION"
 
+      # The production environment's deploy history holds only deploys (see
+      # `deployment` above), each under the commit it built. Saved to a file
+      # first: the pick stops reading early, which would fail a pipe.
+      - name: Pick the commit to roll back to
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LIVE_SHA: ${{ steps.live.outputs.sha }}
+          REQUESTED_SHA: ${{ inputs.sha }}
+        run: |
+          deploys="$RUNNER_TEMP/successful-deploys"
+          # The $names in the query are GraphQL's, not the shell's.
+          # shellcheck disable=SC2016
+          gh api graphql --paginate \
+            -f owner="${GITHUB_REPOSITORY%/*}" -f repo="${GITHUB_REPOSITORY#*/}" \
+            -f query='
+              query($owner: String!, $repo: String!, $endCursor: String) {
+                repository(owner: $owner, name: $repo) {
+                  deployments(environments: ["production"], first: 100, after: $endCursor,
+                              orderBy: {field: CREATED_AT, direction: DESC}) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes { commitOid statuses(first: 100) { nodes { state } } }
+                  }
+                }
+              }' \
+            --jq '.data.repository.deployments.nodes[]
+              | select(any(.statuses.nodes[]; .state == "SUCCESS")) | .commitOid' >"$deploys"
+          echo "The production environment lists $(wc -l <"$deploys") successful deploys."
+          # A later success marks an earlier one inactive, so any success counts.
+          sha=$(scripts/pick-rollback-target.sh "$LIVE_SHA" ${REQUESTED_SHA:+"$REQUESTED_SHA"} <"$deploys")
+          echo "Rolling back from $LIVE_SHA to $sha."
+          echo "APP_VERSION=$sha" >>"$GITHUB_ENV"
+
+      # The database is left as it is: the older version works with today's
+      # schema, as migrations only ever add (ADR 0005).
+      - name: Copy the image from ghcr.io if Google's registry no longer has it
+        if: github.event_name == 'workflow_dispatch'
+        run: scripts/copy-image-if-missing.sh "$APP_VERSION"
+
       - name: Build the image
+        if: github.event_name == 'push'
         run: |
           docker build --build-arg APP_VERSION \
             --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
@@ -103,6 +180,7 @@ jobs:
 
       # The scheduled jobs pull from ghcr.io, Cloud Run from Google's registry (ADR 0004).
       - name: Push it to ghcr.io and Google's registry
+        if: github.event_name == 'push'
         run: |
           docker push "$GHCR_IMAGE:$APP_VERSION"
           docker push "$AR_IMAGE:$APP_VERSION"
@@ -110,6 +188,7 @@ jobs:
       # Migrations only ever add (ADR 0005), so the live version keeps
       # working, even if this deploy fails later.
       - name: Apply migrations
+        if: github.event_name == 'push'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: docker run --rm -e DATABASE_URL "$GHCR_IMAGE:$APP_VERSION" node dist/commands/migrate.js
@@ -147,8 +226,8 @@ jobs:
           }' >"$settings"
           # The service-level limit of 2 instances carries over; don't pass
           # --max-instances, which would add a per-revision limit. The
-          # commit-sha label tells the next deploy which commit is live; the
-          # rollback (#10) must set it too.
+          # commit-sha label tells the next deploy or rollback which commit is
+          # live.
           gcloud run deploy "$SERVICE" --image="$AR_IMAGE:$APP_VERSION" --region="$GCP_REGION" \
             --no-traffic --tag=candidate --env-vars-file="$settings" \
             --update-labels="commit-sha=$APP_VERSION" --quiet
@@ -178,7 +257,7 @@ jobs:
           CANDIDATE_URL: ${{ steps.candidate.outputs.url }}
         run: |
           if ! scripts/wait-for-version.sh "$CANDIDATE_URL" "$APP_VERSION" 12 5; then
-            echo "::error::The new revision didn't pass /health, so production is unchanged. Cloud Run allows 2 instances across all revisions: if the live revision was using both, the new one couldn't start (HTTP 429 above). Then run the deploy again when the Website is quieter."
+            echo "::error::The new revision didn't pass /health, so production is unchanged. Cloud Run allows 2 instances across all revisions: if the live revision was using both, the new one couldn't start (HTTP 429 above). Then run it again when the Website is quieter."
             exit 1
           fi
 
@@ -217,4 +296,10 @@ jobs:
       - name: Summary
         env:
           URL: ${{ steps.live.outputs.url }}
-        run: echo "Deployed $APP_VERSION to $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          LIVE_SHA: ${{ steps.live.outputs.sha }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "Rolled back $URL from $LIVE_SHA to $APP_VERSION" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Deployed $APP_VERSION to $URL" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
