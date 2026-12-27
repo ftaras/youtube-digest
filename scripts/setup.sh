@@ -409,7 +409,7 @@ provider_field() {
     --workload-identity-pool="$POOL" --format="value($1)" 2>/dev/null || true
 }
 
-# The variables the deploy and rollback workflows read, one NAME=VALUE a line.
+# The variables the Deploy workflow reads, for deploys and rollbacks, one NAME=VALUE a line.
 production_vars() {
   printf '%s\n' \
     "GCP_PROJECT_ID=$GCP_PROJECT_ID" \

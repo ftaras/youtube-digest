@@ -23,7 +23,8 @@ on:
       sha:
         description: >-
           Commit to roll back to. Leave empty for the newest successful deploy
-          older than the one in production. Run from main.
+          older than the one in production; re-running such a rollback then
+          goes back one deploy further. Run from main.
         type: string
         required: false
         default: ""
@@ -161,7 +162,10 @@ jobs:
               | select(any(.statuses.nodes[]; .state == "SUCCESS")) | .commitOid' >"$deploys"
           echo "The production environment lists $(wc -l <"$deploys") successful deploys."
           # A later success marks an earlier one inactive, so any success counts.
-          sha=$(scripts/pick-rollback-target.sh "$LIVE_SHA" ${REQUESTED_SHA:+"$REQUESTED_SHA"} <"$deploys")
+          sha=$(scripts/pick-rollback-target.sh "$LIVE_SHA" ${REQUESTED_SHA:+"$REQUESTED_SHA"} <"$deploys") || {
+            echo "::error::No commit to roll back to, for the reason above. Production unchanged."
+            exit 1
+          }
           echo "Rolling back from $LIVE_SHA to $sha."
           echo "APP_VERSION=$sha" >>"$GITHUB_ENV"
 
@@ -169,7 +173,11 @@ jobs:
       # schema, as migrations only ever add (ADR 0005).
       - name: Copy the image from ghcr.io if Google's registry no longer has it
         if: github.event_name == 'workflow_dispatch'
-        run: scripts/copy-image-if-missing.sh "$APP_VERSION"
+        run: |
+          scripts/copy-image-if-missing.sh "$APP_VERSION" || {
+            echo "::error::Google's registry has no image for $APP_VERSION, for the reason above. Production unchanged."
+            exit 1
+          }
 
       - name: Build the image
         if: github.event_name == 'push'

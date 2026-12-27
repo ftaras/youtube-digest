@@ -21,12 +21,12 @@ test(
   "copies the image from ghcr.io when Google's registry no longer has it",
   { timeout: 120_000 },
   async () => {
-    const image = await github.pushImage("owner/app", sha);
+    const digest = await github.pushImage("owner/app", sha);
 
     const result = await copy(sha);
 
     expect(result.exitCode, result.output).toBe(0);
-    expect(await google.digestOf("project/app", sha)).toBe(image);
+    expect(await google.digestOf("project/app", sha)).toBe(digest);
   },
 );
 
@@ -48,16 +48,20 @@ test(
   },
 );
 
-test("stops when ghcr.io doesn't have the image either", async () => {
-  const commit = "3333333333333333333333333333333333333333";
+test(
+  "stops when ghcr.io doesn't have the image either",
+  { timeout: 120_000 },
+  async () => {
+    const commit = "3333333333333333333333333333333333333333";
 
-  const result = await copy(commit);
+    const result = await copy(commit);
 
-  expect(result.exitCode).not.toBe(0);
-  expect(result.output).toContain(
-    `Neither registry has the image for ${commit}`,
-  );
-});
+    expect(result.exitCode).not.toBe(0);
+    expect(result.output).toContain(
+      `Couldn't copy the image for ${commit} to Google's registry`,
+    );
+  },
+);
 
 function copy(commit: string) {
   return runScript("copy-image-if-missing.sh", [commit], {

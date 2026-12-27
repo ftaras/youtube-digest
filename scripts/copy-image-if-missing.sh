@@ -17,7 +17,7 @@ fi
 sha="$1"
 
 # Any failure to read it counts as missing: if Google's registry is
-# unreachable, the copy below fails and says so.
+# unreachable, the copy below fails too.
 if docker buildx imagetools inspect "$AR_IMAGE:$sha" >/dev/null 2>&1; then
   echo "Google's registry already has $AR_IMAGE:$sha."
   exit 0
@@ -27,7 +27,7 @@ echo "Google's registry no longer has $AR_IMAGE:$sha, so it is copied from ghcr.
 # Copies the manifest and its layers as they are, so the copy keeps the
 # digest; --prefer-index=false stops buildx wrapping it in a new index.
 docker buildx imagetools create --prefer-index=false --tag "$AR_IMAGE:$sha" "$GHCR_IMAGE:$sha" || {
-  echo "Neither registry has the image for $sha, or ghcr.io couldn't be read: see above. Stopped; production unchanged." >&2
+  echo "Couldn't copy the image for $sha to Google's registry: ghcr.io may not have it, or either registry refused, as above. Stopped; production unchanged." >&2
   exit 1
 }
 echo "Copied $GHCR_IMAGE:$sha to Google's registry."

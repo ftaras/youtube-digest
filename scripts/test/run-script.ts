@@ -10,9 +10,9 @@ export interface ScriptResult {
 }
 
 /**
- * Runs `scripts/<name>` with bash and resolves once it exits, however it
- * exits. Rejects if bash itself can't start, so that never passes for a
- * failing script.
+ * Runs `scripts/<name>` as the workflows do, by its path, so a script that
+ * isn't executable fails here too. Resolves once it exits, however it exits.
+ * Rejects if it can't start, so that never passes for a failing script.
  */
 export function runScript(
   name: string,
@@ -22,8 +22,8 @@ export function runScript(
   const path = fileURLToPath(new URL(`../${name}`, import.meta.url));
   return new Promise((resolve, reject) => {
     const child = execFile(
-      "bash",
-      [path, ...args],
+      path,
+      args,
       {
         cwd: options.cwd,
         // On top of this process's own, so the script still finds docker and git.
