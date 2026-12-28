@@ -9,5 +9,5 @@ The cookie holds the User, their session number and an expiry date. Every reques
 
 ## Consequences
 
-- A plain "Sign out" doesn't cancel a stolen copy of that cookie; "Sign out on all devices" does.
+- A plain "Sign out" only deletes the cookie in that browser, so a stolen copy keeps working until "Sign out on all devices" or its expiry date, which moves forward while the copy is used. OWASP says every sign-out should cancel the session on the server too. For one device, that needs a record per session, such as a session table. We accept the gap to keep the app simple: the cookie is hard to steal (HttpOnly, Secure), and "Sign out on all devices" closes it.
 - Users can't see or end one particular session from another device.
