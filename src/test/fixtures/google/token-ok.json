@@ -1,0 +1,31 @@
+{
+  "recordedAt": "2026-12-29",
+  "note": "Exchanging a fresh code at the token endpoint. The id_token is a scrubbed JWT: its payload is real apart from the placeholders, its signature is `<SIGNATURE>`, so it can't pass a signature check.",
+  "request": {
+    "method": "POST",
+    "url": "https://oauth2.googleapis.com/token",
+    "headers": {
+      "content-type": "application/x-www-form-urlencoded"
+    },
+    "body": {
+      "code": "<CODE>",
+      "client_id": "100000000000-example.apps.googleusercontent.com",
+      "client_secret": "<GOOGLE_CLIENT_SECRET>",
+      "redirect_uri": "http://localhost:8080/auth/google/callback",
+      "grant_type": "authorization_code"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8"
+    },
+    "body": {
+      "access_token": "<ACCESS_TOKEN>",
+      "expires_in": 3599,
+      "scope": "https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile openid",
+      "token_type": "Bearer",
+      "id_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6IjllN2I3MTRlOGJmYjRlZjAzYmFjMjU3MGViMzIyYmZiN2Q2ODZlZTkiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhenAiOiIxMDAwMDAwMDAwMDAtZXhhbXBsZS5hcHBzLmdvb2dsZXVzZXJjb250ZW50LmNvbSIsImF1ZCI6IjEwMDAwMDAwMDAwMC1leGFtcGxlLmFwcHMuZ29vZ2xldXNlcmNvbnRlbnQuY29tIiwic3ViIjoiMTAwMDAwMDAwMDAwMDAwMDAwMDAxIiwiZW1haWwiOiJ0ZXN0LnVzZXJAZXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiYXRfaGFzaCI6IjxBVF9IQVNIPiIsIm5hbWUiOiJUZXN0IFVzZXIiLCJwaWN0dXJlIjoiaHR0cHM6Ly9saDMuZ29vZ2xldXNlcmNvbnRlbnQuY29tL2EvZXhhbXBsZS1waWN0dXJlIiwiZ2l2ZW5fbmFtZSI6IlRlc3QiLCJpYXQiOjE3OTg1NDA0ODksImV4cCI6MTc5ODU0NDA4OX0.<SIGNATURE>"
+    }
+  }
+}

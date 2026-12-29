@@ -1,6 +1,6 @@
 # Recorded API fixtures
 
-Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) between 2026-12-21 and 2026-12-23, for the test fakes to replay. Fakes replay these, so they can't drift from what the services send; `AGENTS.md` says how to cover a case that isn't recorded here.
+Real responses from YouTube, Gemini and Telegram, recorded by hand in the spike (#5) between 2026-12-21 and 2026-12-23, and from Google sign-in, recorded by the sign-in ticket (#11) on 2026-12-29, for the test fakes to replay. Fakes replay these, so they can't drift from what the services send; `AGENTS.md` says how to cover a case that isn't recorded here.
 
 Each JSON file holds `recordedAt`, a `note` on what it shows, the `request` that was sent and the `response` (status, the headers that matter, body); the Gemini files also hold `durationMs`, how long the call took. The webhook fixtures describe what Telegram sends us, so they hold only a `request`. `youtube/feed.xml` is the raw feed with the recording date and its quirks in a comment.
 
@@ -46,6 +46,17 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 | `webhook-start-with-code.json`    | The update the webhook receives when a User taps Start on `t.me/<bot>?start=<code>`                                                                   |
 | `webhook-start-without-code.json` | A plain `/start` with no code                                                                                                                         |
 
+## Google sign-in
+
+Recorded by `scripts/record-google-sign-in.ts`, which a human runs because it needs a real sign-in in a browser. The sign-in asks for `openid email profile`. The account ID is `100000000000000000001`, the email `test.user@example.com`, the name `Test User` with a made-up picture address, and the client ID `100000000000-example.apps.googleusercontent.com`. `src/test/fakes/google-sign-in.ts` is the real adapter with `fetch` answering from these files; a test changes the ID token's claims (account, email, `email_verified`, `aud`) to cover other people.
+
+| File                          | Shows                                                                                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `callback-ok.json`            | The callback the browser comes back with after signing in: `state`, `iss`, `code`, `scope`, `authuser`, `prompt`                                   |
+| `callback-access-denied.json` | The callback after pressing Cancel: `error=access_denied` and `state`, no code                                                                     |
+| `token-ok.json`               | The token endpoint's answer to a fresh code. The `id_token` is re-encoded with scrubbed claims and the signature `<SIGNATURE>`; no `refresh_token` |
+| `token-invalid-grant.json`    | 400 `invalid_grant` for a code used a second time                                                                                                  |
+
 ## Refreshing
 
-Record again rather than edit by hand: send the request in the file (with real keys from `.env.setup`), replace the response, set `recordedAt`, and scrub before committing. Some need setup: the upcoming and live items need a channel that has one at that moment; `send-blocked` needs the bot blocked from a test account; the webhook updates are read with `getUpdates` while the webhook is deleted, after which the webhook must be set again with the same URL, `secret_token` and `allowed_updates: ["message"]`.
+Record again rather than edit by hand: send the request in the file (with real keys from `.env.setup`), replace the response, set `recordedAt`, and scrub before committing. For Google sign-in, run `node scripts/record-google-sign-in.ts`, which scrubs as it writes; read its files before committing all the same. Some need setup: the upcoming and live items need a channel that has one at that moment; `send-blocked` needs the bot blocked from a test account; the webhook updates are read with `getUpdates` while the webhook is deleted, after which the webhook must be set again with the same URL, `secret_token` and `allowed_updates: ["message"]`.

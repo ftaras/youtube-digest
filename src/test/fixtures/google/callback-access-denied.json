@@ -1,0 +1,8 @@
+{
+  "recordedAt": "2026-12-29",
+  "note": "The request Google's sign-in sends the browser back with when the person cancels.",
+  "request": {
+    "method": "GET",
+    "url": "http://localhost:8080/auth/google/callback?error=access_denied&state=%3CSTATE%3E"
+  }
+}

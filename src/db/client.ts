@@ -15,5 +15,5 @@ export function openDatabase(url: string) {
   pool.on("error", () => {
     console.error("Database: dropped an idle connection the server closed");
   });
-  return drizzle({ client: pool, schema });
+  return drizzle({ client: pool, schema, casing: "snake_case" });
 }
