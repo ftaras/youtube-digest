@@ -7,14 +7,14 @@ import {
 import { expect } from "vitest";
 import { openDatabase } from "../db/client.js";
 import { test } from "../test/database.js";
-import { createWebsite } from "./app.js";
+import { testWebsite } from "../test/website.js";
 
 const version = "0123456789abcdef0123456789abcdef01234567";
 
 test("/health answers 200 with the version when the database answers", async ({
   db,
 }) => {
-  const website = createWebsite({ db, version });
+  const website = testWebsite({ db });
 
   const response = await website.request("/health");
 
@@ -25,7 +25,7 @@ test("/health answers 200 with the version when the database answers", async ({
 test("/health answers 503 when the database refuses the connection", async () => {
   const db = databaseOnPort(await closedPort());
   try {
-    const website = createWebsite({ db, version });
+    const website = testWebsite({ db });
 
     const response = await website.request("/health");
 
@@ -40,7 +40,7 @@ test("/health answers 503 when the database doesn't answer in time", async () =>
   const silent = await silentServer();
   const db = databaseOnPort(silent.port);
   try {
-    const website = createWebsite({ db, version, healthTimeoutMs: 200 });
+    const website = testWebsite({ db, healthTimeoutMs: 200 });
 
     const response = await website.request("/health");
 
