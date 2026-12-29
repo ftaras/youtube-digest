@@ -1,7 +1,11 @@
+import { raw } from "hono/html";
 import type { Child } from "hono/jsx";
 import type { User } from "./access.js";
 
-/** Every page's frame: the title, the content and the app version. */
+/**
+ * Every page's frame: the title, the content and the app version, after the
+ * doctype that keeps browsers out of quirks mode.
+ */
 export function Layout({
   title,
   version,
@@ -12,19 +16,22 @@ export function Layout({
   children: Child;
 }) {
   return (
-    <html lang="en">
-      <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>{`${title} · YouTube Digest`}</title>
-      </head>
-      <body>
-        <main>{children}</main>
-        <footer>
-          <small>Version {version}</small>
-        </footer>
-      </body>
-    </html>
+    <>
+      {raw("<!DOCTYPE html>")}
+      <html lang="en">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <title>{`${title} · YouTube Digest`}</title>
+        </head>
+        <body>
+          <main>{children}</main>
+          <footer>
+            <small>Version {version}</small>
+          </footer>
+        </body>
+      </html>
+    </>
   );
 }
 
