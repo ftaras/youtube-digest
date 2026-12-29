@@ -13,8 +13,8 @@ function recording(name: string): Recording {
   return JSON.parse(readFileSync(url, "utf8")) as Recording;
 }
 
-/** What a test may change in the recorded ID token's claims. */
-export interface Account {
+/** The claims a test changes in the recorded ID token; the rest stay. */
+export interface ClaimChanges {
   accountId?: string;
   email?: string;
   emailVerified?: boolean;
@@ -23,7 +23,7 @@ export interface Account {
 }
 
 type Next =
-  | { kind: "account"; account: Account }
+  | { kind: "account"; changes: ClaimChanges }
   | { kind: "refuse-code" }
   | { kind: "unreachable" };
 
@@ -34,7 +34,7 @@ type Next =
  * refusal instead.
  */
 export function fakeGoogleSignIn() {
-  let next: Next = { kind: "account", account: {} };
+  let next: Next = { kind: "account", changes: {} };
   const tokenRequests: Record<string, string>[] = [];
 
   // Only the token endpoint is ever fetched, with a form body.
@@ -51,7 +51,7 @@ export function fakeGoogleSignIn() {
         return Promise.resolve(replay(recording("token-invalid-grant.json")));
       case "account":
         return Promise.resolve(
-          replay(withAccount(recording("token-ok.json"), next.account)),
+          replay(withClaims(recording("token-ok.json"), next.changes)),
         );
     }
   };
@@ -65,8 +65,8 @@ export function fakeGoogleSignIn() {
     /** The form bodies sent to the token endpoint, in order. */
     tokenRequests,
     /** The next sign-in returns the recorded token with these claims changed. */
-    willSignIn(account: Account) {
-      next = { kind: "account", account };
+    willSignIn(changes: ClaimChanges) {
+      next = { kind: "account", changes };
     },
     /** The next code is refused, as Google refuses a used or expired one. */
     willRefuseTheCode() {
@@ -89,18 +89,18 @@ function replay({ response }: Recording): Response {
 }
 
 /** The recorded token response with only the given claims changed. */
-function withAccount(recorded: Recording, account: Account): Recording {
+function withClaims(recorded: Recording, changes: ClaimChanges): Recording {
   const body = recorded.response.body as Record<string, unknown>;
   const [header, payload, signature] = String(body.id_token).split(".");
   const claims = JSON.parse(
     Buffer.from(payload ?? "", "base64url").toString("utf8"),
   ) as Record<string, unknown>;
-  if (account.accountId !== undefined) claims.sub = account.accountId;
-  if (account.email !== undefined) claims.email = account.email;
-  if (account.emailVerified !== undefined) {
-    claims.email_verified = account.emailVerified;
+  if (changes.accountId !== undefined) claims.sub = changes.accountId;
+  if (changes.email !== undefined) claims.email = changes.email;
+  if (changes.emailVerified !== undefined) {
+    claims.email_verified = changes.emailVerified;
   }
-  if (account.audience !== undefined) claims.aud = account.audience;
+  if (changes.audience !== undefined) claims.aud = changes.audience;
   const changed = Buffer.from(JSON.stringify(claims)).toString("base64url");
   return {
     response: {

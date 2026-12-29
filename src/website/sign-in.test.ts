@@ -1,9 +1,8 @@
-import { eq } from "drizzle-orm";
 import { expect } from "vitest";
-import { users } from "../db/schema.js";
 import { test } from "../test/database.js";
 import {
   adminEmail,
+  newAccount,
   recordedEmail,
   testWebsite,
   textOf,
@@ -54,10 +53,7 @@ test('someone not on the Allowlist sees "This app is private" with their email, 
   const site = testWebsite({ db });
   const browser = site.browser();
 
-  const signedIn = await browser.signIn({
-    accountId: "200000000000000000002",
-    email: "stranger@example.com",
-  });
+  const signedIn = await browser.signIn(newAccount("stranger@example.com"));
   const home = await browser.get("/");
 
   expect(signedIn.status).toBe(403);
@@ -74,10 +70,7 @@ test("the Allowlist ignores the case of the email Google returns", async ({
   await site.allow("mixed.case@example.com");
   const browser = site.browser();
 
-  await browser.signIn({
-    accountId: "300000000000000000003",
-    email: "Mixed.Case@Example.com",
-  });
+  await browser.signIn(newAccount("Mixed.Case@Example.com"));
   const home = await browser.get("/");
 
   expect(home.status).toBe(200);
@@ -93,8 +86,7 @@ test("an email Google hasn't verified doesn't count, even on the Allowlist", asy
   const browser = site.browser();
 
   const signedIn = await browser.signIn({
-    accountId: "400000000000000000004",
-    email: "unverified@example.com",
+    ...newAccount("unverified@example.com"),
     emailVerified: false,
   });
 
@@ -106,10 +98,7 @@ test("the Admin gets in with an empty Allowlist", async ({ db }) => {
   const site = testWebsite({ db });
   const browser = site.browser();
 
-  await browser.signIn({
-    accountId: "500000000000000000005",
-    email: adminEmail.toUpperCase(),
-  });
+  await browser.signIn(newAccount(adminEmail.toUpperCase()));
   const home = await browser.get("/");
 
   expect(home.status).toBe(200);
@@ -121,16 +110,18 @@ test("a User whose Google email changes stays the same User", async ({
 }) => {
   const site = testWebsite({ db });
   await site.allow("old.address@example.com", "new.address@example.com");
-  const accountId = "600000000000000000006";
+  const before = newAccount("old.address@example.com");
+  const after = { ...before, email: "new.address@example.com" };
+  const oldBrowser = site.browser();
+  const newBrowser = site.browser();
+  await oldBrowser.signIn(before);
+  await newBrowser.signIn(after);
 
-  await site.browser().signIn({ accountId, email: "old.address@example.com" });
-  await site.browser().signIn({ accountId, email: "new.address@example.com" });
+  // Only one User's sessions end everywhere at once.
+  await newBrowser.post("/sign-out/all-devices");
+  const inOldBrowser = await oldBrowser.get("/");
 
-  const rows = await db
-    .select({ email: users.email })
-    .from(users)
-    .where(eq(users.googleAccountId, accountId));
-  expect(rows).toEqual([{ email: "new.address@example.com" }]);
+  expect(inOldBrowser.headers.get("location")).toBe("/sign-in");
 });
 
 test("a sign-in result carrying another browser's state is refused", async ({
@@ -140,12 +131,12 @@ test("a sign-in result carrying another browser's state is refused", async ({
   await site.allow("victim@example.com");
   const attacker = site.browser();
   const victim = site.browser();
-  const attackersState = await attacker.startSignIn();
+  const { state: attackersState } = await attacker.startSignIn();
 
-  const signedIn = await victim.returnFromGoogle(attackersState, {
-    accountId: "700000000000000000007",
-    email: "victim@example.com",
-  });
+  const signedIn = await victim.returnFromGoogle(
+    attackersState,
+    newAccount("victim@example.com"),
+  );
   const home = await victim.get("/");
 
   expect(signedIn.status).toBe(400);
@@ -169,12 +160,10 @@ test("a code Google refuses comes back to the sign-in page saying so", async ({
 }) => {
   const site = testWebsite({ db });
   const browser = site.browser();
-  const state = await browser.startSignIn();
+  const { state } = await browser.startSignIn();
   site.google.willRefuseTheCode();
 
-  const response = await browser.get(
-    `/auth/google/callback?state=${state}&code=used-code`,
-  );
+  const response = await browser.returnFromGoogle(state);
 
   expect(response.status).toBe(400);
   expect(await textOf(response)).toContain("Sign-in didn't finish");
@@ -189,16 +178,21 @@ test("behind Cloud Run, Google is given the Website's HTTPS address to come back
   const expected =
     "https://digest-example.europe-west1.run.app/auth/google/callback";
 
-  const start = await browser.get("/auth/google");
-  const state =
-    new URL(start.headers.get("location") ?? "").searchParams.get("state") ??
-    "";
-  await browser.returnFromGoogle(state, {
-    accountId: "800000000000000000008",
-    email: "cloud.run@example.com",
-  });
+  const { sentTo, state } = await browser.startSignIn();
+  await browser.returnFromGoogle(state, newAccount("cloud.run@example.com"));
 
-  const sentToGoogle = new URL(start.headers.get("location") ?? "");
-  expect(sentToGoogle.searchParams.get("redirect_uri")).toBe(expected);
+  expect(sentTo.searchParams.get("redirect_uri")).toBe(expected);
   expect(site.google.tokenRequests.at(-1)?.redirect_uri).toBe(expected);
+});
+
+test("ADMIN_EMAIL matches however it is typed in the settings", async ({
+  db,
+}) => {
+  const site = testWebsite({ db, adminEmailSetting: " Boss@Example.com " });
+  const browser = site.browser();
+
+  await browser.signIn(newAccount("boss@example.com"));
+  const admin = await browser.get("/admin");
+
+  expect(admin.status).toBe(200);
 });

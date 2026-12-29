@@ -1,33 +1,21 @@
 import { expect } from "vitest";
 import { test } from "../test/database.js";
 import {
+  newAccount,
   testWebsite,
   textOf,
   type Browser,
-  type TestWebsite,
 } from "../test/website.js";
-
-let accounts = 0;
-
-/** A browser signed in as a new allowed person of its own. */
-async function signedInBrowser(site: TestWebsite) {
-  accounts += 1;
-  const email = `session.user${String(accounts)}@example.com`;
-  await site.allow(email);
-  const browser = site.browser();
-  const signedIn = await browser.signIn({
-    accountId: `9000000000000000000${String(accounts).padStart(2, "0")}`,
-    email,
-  });
-  return { browser, email, signedIn };
-}
 
 test("the session cookie is HttpOnly, Secure, SameSite=Lax and lasts 30 days", async ({
   db,
 }) => {
   const site = testWebsite({ db });
+  await site.allow("cookie.flags@example.com");
 
-  const { signedIn } = await signedInBrowser(site);
+  const signedIn = await site
+    .browser()
+    .signIn(newAccount("cookie.flags@example.com"));
 
   const cookie = signedIn.headers
     .getSetCookie()
@@ -42,7 +30,7 @@ test("a session cookie past its expiry date is refused, even if the browser stil
   db,
 }) => {
   const site = testWebsite({ db });
-  const { browser } = await signedInBrowser(site);
+  const browser = await site.signedInBrowser("session.user1@example.com");
 
   site.advanceDays(31);
   const response = await browser.get("/");
@@ -53,7 +41,7 @@ test("a session cookie past its expiry date is refused, even if the browser stil
 
 test("using the app renews the session for another 30 days", async ({ db }) => {
   const site = testWebsite({ db });
-  const { browser } = await signedInBrowser(site);
+  const browser = await site.signedInBrowser("session.user2@example.com");
 
   site.advanceDays(20);
   await browser.get("/");
@@ -67,9 +55,9 @@ test("someone taken off the Allowlist is blocked on their next request", async (
   db,
 }) => {
   const site = testWebsite({ db });
-  const { browser, email } = await signedInBrowser(site);
+  const browser = await site.signedInBrowser("removed@example.com");
 
-  await site.disallow(email);
+  await site.disallow("removed@example.com");
   const response = await browser.get("/");
 
   expect(response.status).toBe(403);
@@ -81,10 +69,7 @@ test('"Sign out on all devices" ends the session in every browser', async ({
 }) => {
   const site = testWebsite({ db });
   await site.allow("two.devices@example.com");
-  const account = {
-    accountId: "910000000000000000001",
-    email: "two.devices@example.com",
-  };
+  const account = newAccount("two.devices@example.com");
   const laptop = site.browser();
   const phone = site.browser();
   await laptop.signIn(account);
@@ -101,7 +86,7 @@ test('"Sign out on all devices" ends the session in every browser', async ({
 
 test('"Sign out" ends the session in this browser', async ({ db }) => {
   const site = testWebsite({ db });
-  const { browser } = await signedInBrowser(site);
+  const browser = await site.signedInBrowser("session.user3@example.com");
 
   const signedOut = await browser.post("/sign-out");
   const response = await browser.get("/");
@@ -112,17 +97,17 @@ test('"Sign out" ends the session in this browser', async ({ db }) => {
 
 test("a session cookie changed by hand is refused", async ({ db }) => {
   const site = testWebsite({ db });
-  const victim = await signedInBrowser(site);
-  const attacker = await signedInBrowser(site);
-  const victimsUserId = sessionValue(victim.browser).split(".")[0] ?? "";
-  const [, ...attackersRest] = sessionValue(attacker.browser).split(".");
+  const victim = await site.signedInBrowser("victim@example.com");
+  const attacker = await site.signedInBrowser("attacker@example.com");
+  const victimsUserId = sessionValue(victim).split(".")[0] ?? "";
+  const [, ...attackersRest] = sessionValue(attacker).split(".");
 
   // The victim's User ID, with the rest of the attacker's own cookie.
-  attacker.browser.cookies.set(
+  attacker.cookies.set(
     "session",
     encodeURIComponent([victimsUserId, ...attackersRest].join(".")),
   );
-  const response = await attacker.browser.get("/");
+  const response = await attacker.get("/");
 
   expect(response.headers.get("location")).toBe("/sign-in");
 });

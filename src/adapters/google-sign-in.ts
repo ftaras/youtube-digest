@@ -51,7 +51,7 @@ export function googleSignIn({
         client_id: clientId,
         redirect_uri: redirectUri,
         response_type: "code",
-        scope: "openid email",
+        scope: "openid email profile",
         state,
         prompt: "select_account",
       }).toString();

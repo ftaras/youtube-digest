@@ -4,6 +4,11 @@ import { allowlist, users } from "../db/schema.js";
 
 export type User = typeof users.$inferSelect;
 
+/** How emails are kept on the Allowlist and on Users: trimmed, lowercase. */
+export function normalizeEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
 /**
  * Records a sign-in by an allowed person: the User with this Google account,
  * created on their first sign-in, with the email Google returned this time.
@@ -30,15 +35,16 @@ export async function findUser(
 }
 
 /**
- * Whether this lowercase email may use the app: the Admin's always may, even
- * with an empty Allowlist, so setting up needs no database edits.
+ * Whether this email may use the app: the Admin's always may, even with an
+ * empty Allowlist, so setting up needs no database edits. Both emails are
+ * normalized.
  */
 export async function isAllowed(
   db: Database,
   adminEmail: string,
   email: string,
 ): Promise<boolean> {
-  if (email === adminEmail.toLowerCase()) return true;
+  if (email === adminEmail) return true;
   const rows = await db
     .select()
     .from(allowlist)
@@ -55,7 +61,7 @@ export async function endAllSessions(db: Database, userId: number) {
 }
 
 export function isAdmin(adminEmail: string, user: User): boolean {
-  return user.email === adminEmail.toLowerCase();
+  return user.email === adminEmail;
 }
 
 /** The Allowlist's emails, A to Z, without the Admin's, which is always allowed. */
@@ -67,12 +73,10 @@ export async function allowlistEmails(
     .select({ email: allowlist.email })
     .from(allowlist)
     .orderBy(asc(allowlist.email));
-  return rows
-    .map((row) => row.email)
-    .filter((email) => email !== adminEmail.toLowerCase());
+  return rows.map((row) => row.email).filter((email) => email !== adminEmail);
 }
 
-/** Puts a lowercase email on the Allowlist; adding it twice changes nothing. */
+/** Puts a normalized email on the Allowlist; adding it twice changes nothing. */
 export async function addToAllowlist(db: Database, email: string) {
   await db.insert(allowlist).values({ email }).onConflictDoNothing();
 }

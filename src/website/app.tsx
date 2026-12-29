@@ -13,6 +13,7 @@ import {
   findUser,
   isAdmin,
   isAllowed,
+  normalizeEmail,
   removeFromAllowlist,
   signInUser,
   type User,
@@ -48,13 +49,14 @@ type Env = { Variables: { user: User } };
 export function createWebsite({
   db,
   version,
-  adminEmail,
+  adminEmail: givenAdminEmail,
   sessionSecret,
   googleSignIn,
   now = () => new Date(),
   healthTimeoutMs = 5000,
 }: WebsiteOptions) {
   const app = new Hono<Env>();
+  const adminEmail = normalizeEmail(givenAdminEmail);
 
   // Forms are the only way to change anything; a POST from another site is
   // refused. The Telegram webhook, when it arrives, is checked by its secret.
@@ -113,8 +115,7 @@ export function createWebsite({
       console.error(`Sign-in failed: ${result.reason}`);
       return didntFinish();
     }
-    // The Allowlist, and Users' emails, are kept in lowercase.
-    const email = result.email.toLowerCase();
+    const email = normalizeEmail(result.email);
     // Only a verified email proves the person owns it.
     if (!result.emailVerified || !(await isAllowed(db, adminEmail, email))) {
       return c.html(
@@ -175,38 +176,31 @@ export function createWebsite({
     await next();
   });
 
-  app.get("/admin", async (c) =>
-    c.html(
-      <AdminPage
-        version={version}
-        user={c.var.user}
-        adminEmail={adminEmail.toLowerCase()}
-        allowlist={await allowlistEmails(db, adminEmail)}
-      />,
-    ),
+  const adminPage = async (user: User, problem?: string) => (
+    <AdminPage
+      version={version}
+      user={user}
+      adminEmail={adminEmail}
+      allowlist={await allowlistEmails(db, adminEmail)}
+      {...(problem !== undefined && { problem })}
+    />
   );
+
+  app.get("/admin", async (c) => c.html(await adminPage(c.var.user)));
 
   app.post("/admin/allowlist", async (c) => {
     const typed = await formField(c, "email");
-    const email = typed.trim().toLowerCase();
+    const email = normalizeEmail(typed);
     if (!z.email().safeParse(email).success) {
-      return c.html(
-        <AdminPage
-          version={version}
-          user={c.var.user}
-          adminEmail={adminEmail.toLowerCase()}
-          allowlist={await allowlistEmails(db, adminEmail)}
-          problem={`“${typed}” isn't an email address.`}
-        />,
-        400,
-      );
+      const problem = `“${typed}” isn't an email address.`;
+      return c.html(await adminPage(c.var.user, problem), 400);
     }
     await addToAllowlist(db, email);
     return c.redirect("/admin");
   });
 
   app.post("/admin/allowlist/remove", async (c) => {
-    const email = (await formField(c, "email")).trim().toLowerCase();
+    const email = normalizeEmail(await formField(c, "email"));
     await removeFromAllowlist(db, email);
     return c.redirect("/admin");
   });

@@ -2,6 +2,7 @@ import { expect } from "vitest";
 import { test } from "../test/database.js";
 import {
   adminEmail,
+  newAccount,
   testWebsite,
   textOf,
   type TestWebsite,
@@ -9,10 +10,7 @@ import {
 
 async function signedInAdmin(site: TestWebsite) {
   const browser = site.browser();
-  await browser.signIn({
-    accountId: "120000000000000000001",
-    email: adminEmail,
-  });
+  await browser.signIn(newAccount(adminEmail));
   return browser;
 }
 
@@ -37,12 +35,7 @@ test("nobody but the Admin can open the Admin page or change the Allowlist", asy
   db,
 }) => {
   const site = testWebsite({ db });
-  await site.allow("not.admin@example.com");
-  const browser = site.browser();
-  await browser.signIn({
-    accountId: "120000000000000000002",
-    email: "not.admin@example.com",
-  });
+  const browser = await site.signedInBrowser("not.admin@example.com");
 
   const page = await browser.get("/admin");
   const added = await browser.post("/admin/allowlist", {
@@ -68,10 +61,7 @@ test("the Admin adds an email, and that person can sign in", async ({ db }) => {
   });
   const page = await admin.get(added.headers.get("location") ?? "");
   const newcomer = site.browser();
-  await newcomer.signIn({
-    accountId: "120000000000000000003",
-    email: "new.person@example.com",
-  });
+  await newcomer.signIn(newAccount("new.person@example.com"));
   const home = await newcomer.get("/");
 
   expect(await textOf(page)).toContain("new.person@example.com Remove");
@@ -98,12 +88,7 @@ test("the Admin removes an email, and that person is blocked on their next reque
   db,
 }) => {
   const site = testWebsite({ db });
-  await site.allow("leaving@example.com");
-  const leaving = site.browser();
-  await leaving.signIn({
-    accountId: "120000000000000000004",
-    email: "leaving@example.com",
-  });
+  const leaving = await site.signedInBrowser("leaving@example.com");
   const admin = await signedInAdmin(site);
 
   const removed = await admin.post("/admin/allowlist/remove", {

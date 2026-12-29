@@ -88,7 +88,7 @@ describe("Google sign-in", () => {
     });
   });
 
-  it("sends the browser to Google asking only for the account's email", () => {
+  it("sends the browser to Google asking only for the basic profile and email", () => {
     const google = fakeGoogleSignIn();
 
     const url = new URL(
@@ -102,7 +102,7 @@ describe("Google sign-in", () => {
       client_id: fakeClientId,
       redirect_uri: redirectUri,
       response_type: "code",
-      scope: "openid email",
+      scope: "openid email profile",
       state: "the-state",
       prompt: "select_account",
     });

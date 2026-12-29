@@ -7,9 +7,7 @@ import {
 import { expect } from "vitest";
 import { openDatabase } from "../db/client.js";
 import { test } from "../test/database.js";
-import { testWebsite } from "../test/website.js";
-
-const version = "0123456789abcdef0123456789abcdef01234567";
+import { testWebsite, version } from "../test/website.js";
 
 test("/health answers 200 with the version when the database answers", async ({
   db,

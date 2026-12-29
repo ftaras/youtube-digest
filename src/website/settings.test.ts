@@ -6,12 +6,7 @@ test('the Settings page has "Sign out" and "Sign out on all devices", and the ap
   db,
 }) => {
   const site = testWebsite({ db });
-  await site.allow("settings.user@example.com");
-  const browser = site.browser();
-  await browser.signIn({
-    accountId: "130000000000000000001",
-    email: "settings.user@example.com",
-  });
+  const browser = await site.signedInBrowser("settings.user@example.com");
 
   const response = await browser.get("/settings");
 

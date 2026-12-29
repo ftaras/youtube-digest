@@ -48,7 +48,7 @@ Everything is scrubbed, because the repo is public: keys and tokens are `<PLACEH
 
 ## Google sign-in
 
-Recorded by `scripts/record-google-sign-in.ts`, which a human runs because it needs a real sign-in in a browser. The account ID is `100000000000000000001`, the email `test.user@example.com` and the client ID `100000000000-example.apps.googleusercontent.com`. `src/test/fakes/google-sign-in.ts` is the real adapter with `fetch` answering from these files; a test changes the ID token's claims (account, email, `email_verified`, `aud`) to cover other people.
+Recorded by `scripts/record-google-sign-in.ts`, which a human runs because it needs a real sign-in in a browser. The sign-in asks for `openid email profile`. The account ID is `100000000000000000001`, the email `test.user@example.com`, the name `Test User` with a made-up picture address, and the client ID `100000000000-example.apps.googleusercontent.com`. `src/test/fakes/google-sign-in.ts` is the real adapter with `fetch` answering from these files; a test changes the ID token's claims (account, email, `email_verified`, `aud`) to cover other people.
 
 | File                          | Shows                                                                                                                                              |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

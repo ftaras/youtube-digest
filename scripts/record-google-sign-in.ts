@@ -88,7 +88,7 @@ try {
 
   mkdirSync(outputDir, { recursive: true });
   save("callback-ok.json", {
-    note: "The request Google's sign-in sends the browser back with after a successful sign-in with scope `openid email`.",
+    note: "The request Google's sign-in sends the browser back with after a successful sign-in with scope `openid email profile`.",
     request: { method: "GET", url: callbackUrl(signIn) },
   });
   save("callback-access-denied.json", {
@@ -113,8 +113,8 @@ try {
 }
 
 async function waitForCallback(
-  prompt: string,
-  consent: string,
+  instructions: string,
+  oauthPrompt: string,
 ): Promise<Recorded> {
   const state = randomBytes(16).toString("hex");
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
@@ -122,11 +122,11 @@ async function waitForCallback(
     client_id: clientId,
     redirect_uri: redirectUri,
     response_type: "code",
-    scope: "openid email",
+    scope: "openid email profile",
     state,
-    prompt: consent,
+    prompt: oauthPrompt,
   }).toString();
-  console.log(`\n${prompt}\n\n  ${url.toString()}\n`);
+  console.log(`\n${instructions}\n\n  ${url.toString()}\n`);
   const recorded = await new Promise<Recorded>((resolve) =>
     callbacks.push(resolve),
   );
@@ -190,6 +190,11 @@ function scrubTokens(tokens: Record<string, unknown>) {
     sub: scrubbedAccountId,
     email: scrubbedEmail,
     at_hash: "<AT_HASH>",
+    // The `profile` scope's claims, made up like the Telegram fixtures' names.
+    name: "Test User",
+    given_name: "Test",
+    family_name: "User",
+    picture: "https://lh3.googleusercontent.com/a/example-picture",
   };
   const kept = new Set(["iss", "email_verified", "iat", "exp"]);
   for (const key of Object.keys(payload)) {
